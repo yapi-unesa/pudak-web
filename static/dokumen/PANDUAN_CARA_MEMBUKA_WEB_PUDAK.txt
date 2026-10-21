@@ -1,0 +1,150 @@
+================================================================================
+         PANDUAN LENGKAP CARA MENJALANKAN & MEMBUKA APLIKASI WEB PUDAK
+================================================================================
+
+Aplikasi Web PUDAK adalah sistem prototipe berbasis frontend menggunakan 
+teknologi SvelteKit, Vite, dan Tailwind CSS. Panduan ini menjelaskan langkah demi 
+langkah cara menjalankan aplikasi di komputer dari awal hingga siap digunakan.
+
+--------------------------------------------------------------------------------
+1. PRASYARAT SISTEM (PREREQUISITES)
+--------------------------------------------------------------------------------
+Sebelum menjalankan aplikasi, pastikan komputer Anda telah terpasang:
+1. Node.js (Disarankan versi LTS: v18.x, v20.x, atau v22.x)
+   - Cek instalasi dengan membuka Terminal/CMD lalu ketik:
+     node -v
+     npm -v
+   - Jika belum terpasang, unduh dan pasang dari website resmi: 
+     https://nodejs.org/
+2. Web Browser Modern (Google Chrome, Microsoft Edge, Mozilla Firefox, Brave, dll)
+3. Terminal / Command Prompt / PowerShell / VS Code Terminal
+
+--------------------------------------------------------------------------------
+2. LOKASI FOLDER PROJECT
+--------------------------------------------------------------------------------
+Folder project PUDAK berada di direktori:
+C:\Users\ASUS\Documents\magang\source\pudak_web
+
+Jika Anda membuka melalui Terminal / Command Prompt baru, arahkan direktori ke folder tersebut:
+cd "C:\Users\ASUS\Documents\magang\source\pudak_web"
+
+--------------------------------------------------------------------------------
+3. INSTALASI DEPENDENCY (HANYA JIKA BELUM PERNAH ATAU FOLDER BARU)
+--------------------------------------------------------------------------------
+Jika folder `node_modules` belum ada atau baru saja dipindahkan ke komputer lain, 
+jalankan perintah ini sekali saja di terminal:
+
+npm install
+
+Tunggu sampai proses unduh paket selesai (biasanya ditandai pesan sukses instalasi).
+
+--------------------------------------------------------------------------------
+4. CARA MENJALANKAN SERVER APLIKASI (DEVELOPMENT SERVER)
+--------------------------------------------------------------------------------
+1. Buka Terminal (PowerShell / Command Prompt / Terminal VS Code).
+2. Pastikan sudah berada di dalam folder project pudak_web.
+3. Jalankan perintah berikut:
+
+npm run dev
+
+4. Tunggu beberapa detik sampai muncul tampilan seperti berikut:
+   
+   VITE v8.x.x  ready in ... ms
+
+   ➜  Local:   http://localhost:5173/
+   ➜  Network: use --host to expose
+   ➜  press h + enter to show help
+
+5. Buka Web Browser Anda, lalu ketik alamat berikut di address bar:
+   http://localhost:5173
+
+--------------------------------------------------------------------------------
+5. INFORMASI LOGIN & AKUN (CREDENTIALS DUMMY)
+--------------------------------------------------------------------------------
+Aplikasi ini dilengkapi halaman login dengan sistem autentikasi dummy:
+
+- URL Halaman Login : http://localhost:5173/login
+- Email             : admin@gmail.com
+- Password          : petro123
+
+Catatan:
+- Setelah login berhasil, Anda akan otomatis diarahkan ke Dashboard utama.
+- Anda dapat mengakses profil akun kapan saja dengan mengklik ikon lingkaran 
+  orang/pengguna di pojok kanan atas header.
+
+--------------------------------------------------------------------------------
+6. FITUR UTAMA & RUTE MENU APLIKASI
+--------------------------------------------------------------------------------
+Setelah server berjalan, Anda dapat mengakses menu-menu berikut:
+
+1. Dashboard Utama
+   URL: http://localhost:5173/
+   Menampilkan ringkasan data, statistik program, anggaran, dan grafik status.
+
+2. Modul Inisiasi Program
+   - Daftar Program Inisiasi : http://localhost:5173/inisiasi
+     (Menampilkan tabel program inisiasi, fitur pencarian, rincian, dan tombol hapus)
+   - Tambah Program Inisiasi : http://localhost:5173/inisiasi/tambah
+     (Formulir penambahan program baru yang digabung ke Klasifikasi Program)
+
+3. Modul Proposal & Evaluasi
+   - Daftar Proposal         : http://localhost:5173/proposal
+   - Tambah Proposal Baru    : http://localhost:5173/proposal/tambah
+
+4. Modul Kunjungan Industri
+   - Daftar Kunjungan        : http://localhost:5173/kunjungan
+   - Tambah Kunjungan        : http://localhost:5173/kunjungan/tambah
+
+5. Modul Keluhan & Pengaduan
+   - Daftar Keluhan          : http://localhost:5173/keluhan
+
+6. Modul Agenda & Kalender
+   - Kalender Kegiatan       : http://localhost:5173/kalender
+
+7. Modul Anggaran TJSL
+   - Alokasi & Pagu Anggaran : http://localhost:5173/anggaran
+
+8. Modul Data Kelembagaan
+   - Database Lembaga Mitra  : http://localhost:5173/data-kl
+
+9. Modul Dokumen KL (Berkas & Arsip Resmi)
+   - Repositori Dokumen      : http://localhost:5173/dokumen-kl
+   - Menyediakan berkas arsip PDF, template DOCX, XLSX, dan file tutorial ini.
+
+10. Fitur Mode Gelap & Terang (Dark / Light Mode)
+   - Tombol pengalih mode terletak di pojok kiri bawah (bagian bawah sidebar).
+
+--------------------------------------------------------------------------------
+7. CARA MENGHENTIKAN APLIKASI (STOP SERVER)
+--------------------------------------------------------------------------------
+Jika Anda sudah selesai menggunakan aplikasi dan ingin mematikan server:
+1. Kembali ke jendela Terminal tempat perintah `npm run dev` berjalan.
+2. Tekan tombol kombinasi keyboard: Ctrl + C
+3. Jika muncul pertanyaan "Terminate batch job (Y/N)?", ketik: Y lalu tekan Enter.
+4. Server aplikasi telah berhasil dinonaktifkan.
+
+--------------------------------------------------------------------------------
+8. TROUBLESHOOTING & PENANGANAN KENDALA UMUM
+--------------------------------------------------------------------------------
+Q1: Muncul pesan error 'Port 5173 is in use'?
+Jwb: Artinya server sebelumnya masih aktif di background. Vite biasanya akan 
+     otomatis menggunakan port cadangan seperti http://localhost:5174. 
+     Cukup perhatikan URL yang ditampilkan di terminal dan buka URL tersebut.
+
+Q2: Tampilan web tidak berubah setelah file diedit?
+Jwb: Lakukan Hard Refresh pada browser dengan menekan tombol kombinasi:
+     Ctrl + F5  (atau Ctrl + Shift + R).
+
+Q3: Dimana data tersimpan?
+Jwb: Data (proposal, inisiasi, kunjungan, dll) disimpan secara lokal di 
+     browser Anda menggunakan fitur LocalStorage (kunci: pudak_*). Data akan 
+     tetap tersimpan selama Anda tidak menghapus cache/data situs browser.
+
+Q4: Cara membuka web dari HP / laptop lain di jaringan WiFi yang sama?
+Jwb: Jalankan server dengan perintah:
+     npm run dev -- --host
+     Lalu buka alamat IP Network yang muncul di terminal (contoh: http://192.168.1.xxx:5173).
+
+================================================================================
+                 DOKUMENTASI SELESAI - APLIKASI WEB PUDAK
+================================================================================
