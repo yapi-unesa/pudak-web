@@ -389,7 +389,8 @@ export const dbActions = {
 		this.saveAll();
 
 		try {
-			await supabase.from('proposals').insert(newProposal);
+			const { error } = await supabase.from('proposals').insert(newProposal);
+			if (error) console.error('Supabase addProposal error:', error);
 		} catch (e) {
 			console.error('Supabase addProposal error:', e);
 		}
@@ -448,7 +449,8 @@ export const dbActions = {
 		this.saveAll();
 
 		try {
-			await supabase.from('proposals').update(updates).eq('id', id);
+			const { error } = await supabase.from('proposals').update(updates).eq('id', id);
+			if (error) console.error('Supabase updateProposal error:', error);
 		} catch (e) {
 			console.error('Supabase updateProposal error:', e);
 		}
