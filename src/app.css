@@ -11,6 +11,52 @@ body {
 	@apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200;
 }
 
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+	width: 9px;
+	height: 9px;
+}
+
+::-webkit-scrollbar-track {
+	background: #f1f5f9;
+}
+
+/* Light mode: solid black / dark slate thumb as requested */
+::-webkit-scrollbar-thumb {
+	background: #0f172a;
+	border-radius: 9999px;
+	border: 2px solid #f1f5f9;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: #000000;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+	background: #0f172a;
+}
+.dark ::-webkit-scrollbar-thumb {
+	background: #475569;
+	border: 2px solid #0f172a;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+	background: #64748b;
+}
+
+/* Firefox standard scrollbar */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #0f172a #f1f5f9;
+}
+.dark * {
+	scrollbar-color: #475569 #0f172a;
+}
+
+/* Global Form Inputs in Dark Mode */
+input, select, textarea {
+	@apply bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500;
+}
+
 @media print {
   header { display: none !important; }
   aside { display: none !important; }

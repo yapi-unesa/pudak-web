@@ -116,7 +116,7 @@
 						type="text"
 						placeholder="Contoh: KI-2026/BW-091"
 						bind:value={registrationNumber}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 font-mono text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 font-mono text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -129,7 +129,7 @@
 						type="text"
 						placeholder="Masukkan nomor surat kunjungan"
 						bind:value={nomorSuratProposal}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 font-mono text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 font-mono text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -142,7 +142,7 @@
 						type="text"
 						placeholder="Masukkan nama lembaga / pemohon"
 						bind:value={institutionName}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -154,7 +154,7 @@
 						id="tanggal-masuk"
 						type="date"
 						bind:value={tanggalMasuk}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -167,7 +167,7 @@
 						type="text"
 						placeholder="Nama kontak person pemohon"
 						bind:value={contactPerson}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -181,7 +181,7 @@
 						inputmode="tel"
 						placeholder="Contoh: 081234567890"
 						bind:value={contactPhone}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -192,7 +192,7 @@
 					<select
 						id="klasifikasi"
 						bind:value={klasifikasi}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					>
 						<option value="Mahasiswa">Mahasiswa</option>
 						<option value="SMA/SMK">SMA/SMK</option>
@@ -210,7 +210,7 @@
 						id="tanggal-kunjungan"
 						type="date"
 						bind:value={tanggalMasuk}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 				
@@ -223,7 +223,7 @@
 						type="number"
 						bind:value={jumlahPeserta}
 						placeholder="Masukkan Jumlah Peserta"
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 
@@ -236,7 +236,7 @@
 							id="jurusan"
 							bind:value={jurusan}
 							placeholder="Masukkan Prodi / Jurusan"
-							class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+							class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 						/>
 					</div>
 				{/if}
@@ -257,7 +257,7 @@
 					type="text"
 					placeholder="Masukkan alamat lengkap pemohon"
 					bind:value={alamatPemohon}
-					class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+					class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 				/>
 			</div>
 
@@ -269,7 +269,7 @@
 						type="text"
 						placeholder="Masukkan provinsi"
 						bind:value={province}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 				<div class="space-y-2">
@@ -281,7 +281,7 @@
 						type="text"
 						placeholder="Masukkan kabupaten / kota"
 						bind:value={regency}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 				<div class="space-y-2">
@@ -291,7 +291,7 @@
 						type="text"
 						placeholder="Masukkan kecamatan"
 						bind:value={district}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 				<div class="space-y-2">
@@ -303,7 +303,7 @@
 						type="text"
 						placeholder="Masukkan desa / kelurahan"
 						bind:value={village}
-						class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 				</div>
 			</div>

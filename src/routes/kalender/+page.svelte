@@ -7,7 +7,7 @@
 	
 	const filters = [
 		{ name: 'Semua Acara', color: 'blue' },
-		{ name: 'Kunjungan Industri', color: 'red' },
+		{ name: 'Kunjungan Industri', color: 'emerald' },
 		{ name: 'Internal & Direksi', color: 'blue' },
 		{ name: 'lainnya', color: 'amber' }
 	];
@@ -34,7 +34,7 @@
 					location: v.lokasi_penerimaan || 'Plant Area',
 					pic: v.pic_nama || 'PIC Kunjungan',
 					participants: `${v.jumlah_peserta || 0} Orang`,
-					color: 'red'
+					color: 'emerald'
 				});
 			}
 		});
@@ -160,10 +160,10 @@
 	
 	function getColorClasses(color, type = 'border') {
 		const map = {
-			red: { text: 'text-red-500', bg: 'bg-red-500', bgLight: 'bg-red-50 text-red-600', border: 'border-red-400' },
-			emerald: { text: 'text-emerald-500', bg: 'bg-emerald-500', bgLight: 'bg-emerald-50 text-emerald-600', border: 'border-emerald-400' },
-			blue: { text: 'text-blue-500', bg: 'bg-blue-500', bgLight: 'bg-blue-50 text-blue-600', border: 'border-blue-400' },
-			amber: { text: 'text-amber-500', bg: 'bg-amber-500', bgLight: 'bg-amber-50 text-amber-600', border: 'border-amber-400' }
+			red: { text: 'text-red-600 dark:text-red-400', bg: 'bg-red-500', bgLight: 'bg-red-50 dark:bg-red-950/70 text-red-700 dark:text-red-300', border: 'border-red-200 dark:border-red-800' },
+			emerald: { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500', bgLight: 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800' },
+			blue: { text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-600', bgLight: 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300', border: 'border-blue-200 dark:border-blue-800' },
+			amber: { text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500', bgLight: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800' }
 		};
 		return map[color] ? map[color][type] : '';
 	}
@@ -234,9 +234,9 @@
         <!-- Calendar Grid -->
         <div class="xl:col-span-8 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
             <!-- Calendar Days Header -->
-            <div class="grid grid-cols-7 border-b border-slate-100 dark:border-slate-700 bg-[#F8FAFC]">
+            <div class="grid grid-cols-7 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80">
                 {#each dayNames as day}
-                    <div class="py-4 text-center text-xs font-bold tracking-wider {day === 'MINGGU' ? 'text-red-500' : 'text-slate-500 dark:text-slate-400'}">{day}</div>
+                    <div class="py-3 text-center text-xs font-bold tracking-wider {day === 'MINGGU' ? 'text-red-500' : day === 'SABTU' ? 'text-blue-500 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300'}">{day}</div>
                 {/each}
             </div>
 
@@ -251,23 +251,29 @@
 						
 						<!-- Top row: Date & Dot -->
 						<div class="flex justify-between items-start">
-							<span class="text-base font-bold {day.empty ? 'text-slate-300' : isToday ? 'text-blue-900' : 'text-slate-800 dark:text-slate-100'}">
-								{day.date}
-							</span>
+							{#if isToday}
+								<span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white font-extrabold text-xs shadow-xs">
+									{day.date}
+								</span>
+							{:else}
+								<span class="text-sm font-bold {day.empty ? 'text-slate-300 dark:text-slate-600 opacity-40' : 'text-slate-800 dark:text-slate-100'}">
+									{day.date}
+								</span>
+							{/if}
 							{#if mainEvent}
-								<div class="h-2 w-2 rounded-full {getColorClasses(mainEvent.color, 'bg')}"></div>
+								<div class="h-2 w-2 rounded-full {getColorClasses(mainEvent.color, 'bg')} ring-2 ring-white dark:ring-slate-800"></div>
 							{/if}
 						</div>
 
-						<!-- Bottom row: Events -->
-						<div class="mt-4 flex flex-col gap-1 w-full overflow-hidden">
+						<!-- Bottom row: Event Pills -->
+						<div class="mt-3 flex flex-col gap-1.5 w-full overflow-hidden">
 							{#each day.events.slice(0, 2) as event}
-								<div class="truncate text-[11px] font-bold {getColorClasses(event.color, 'text')} cursor-default" title={event.title}>
+								<div class="truncate text-[11px] font-semibold px-2 py-0.5 rounded-md border {getColorClasses(event.color, 'bgLight')} {getColorClasses(event.color, 'border')} transition-transform hover:scale-[1.02] cursor-pointer" title="{event.title} • {event.time} • {event.location}">
 									{event.title}
 								</div>
 							{/each}
 							{#if day.events.length > 2}
-								<div class="text-[10px] font-bold text-slate-400">+{day.events.length - 2} lagi</div>
+								<div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 pl-1">+{day.events.length - 2} kegiatan lagi</div>
 							{/if}
 						</div>
                     </div>

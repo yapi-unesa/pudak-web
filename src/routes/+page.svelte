@@ -256,7 +256,7 @@
 			db.industry_visits.filter(v => ['Diterima', 'Dijadwalkan', 'Selesai'].includes(v.status)).forEach(v => {
 				activities.push({
 					type: 'Kunjungan Industri',
-					badgeClass: 'bg-red-50 text-red-600 border-red-200',
+					badgeClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800',
 					date: new Date((v.tanggal || v.visit_date)),
 					title: (v.instansi || v.institution_name) + ((v.jumlah_peserta || v.visitor_count || 0) ? ` (${(v.jumlah_peserta || v.visitor_count || 0)} Siswa)` : ''),
 					time: v.sesi || '08:30 - 12:00 WIB',
@@ -313,7 +313,7 @@
 			if (dayActivities.length > 0) {
 				isHighlight = true;
 				const type = dayActivities[0].type;
-				if (type === 'Kunjungan Industri') highlightClass = 'font-bold text-red-600 bg-red-50 border border-red-200 rounded shadow-sm';
+				if (type === 'Kunjungan Industri') highlightClass = 'font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/80 border border-emerald-400 dark:border-emerald-700 rounded-lg shadow-xs';
 				else if (type === 'Kegiatan Internal') highlightClass = 'font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded shadow-sm';
 				else highlightClass = 'font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded shadow-sm';
 			}
@@ -631,30 +631,45 @@
 				</div>
 				<p class="text-xs text-slate-400 font-semibold mb-6">Agenda Bulan Berjalan & Seterusnya</p>
 
-				<div class="grid grid-cols-7 gap-y-3 gap-x-1 text-center text-xs mb-6">
-					<div class="font-bold text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">SEN</div>
-					<div class="font-bold text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">SEL</div>
-					<div class="font-bold text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">RAB</div>
-					<div class="font-bold text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">KAM</div>
-					<div class="font-bold text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">JUM</div>
-					<div class="font-bold text-blue-600 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">SAB</div>
-					<div class="font-bold text-red-500 pb-2 border-b border-slate-100 dark:border-slate-700 mb-1">MIN</div>
+				<div class="mb-5">
+					<div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">
+						<div class="py-1.5 rounded-md bg-slate-50 dark:bg-slate-900/60">SEN</div>
+						<div class="py-1.5 rounded-md bg-slate-50 dark:bg-slate-900/60">SEL</div>
+						<div class="py-1.5 rounded-md bg-slate-50 dark:bg-slate-900/60">RAB</div>
+						<div class="py-1.5 rounded-md bg-slate-50 dark:bg-slate-900/60">KAM</div>
+						<div class="py-1.5 rounded-md bg-slate-50 dark:bg-slate-900/60">JUM</div>
+						<div class="py-1.5 rounded-md bg-blue-50/80 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">SAB</div>
+						<div class="py-1.5 rounded-md bg-red-50/80 dark:bg-red-950/40 text-red-500">MIN</div>
+					</div>
 
-					{#each calendarDays as day}
-						{#if !day.isCurrentMonth}
-							<div class="text-slate-300 font-medium py-1.5">{day.day}</div>
-						{:else if day.isHighlight}
-							<div class="{day.highlightClass} py-1.5">{day.day}</div>
-						{:else}
-							<div class="font-bold {day.isSunday ? 'text-red-500' : 'text-slate-700 dark:text-slate-300'} py-1.5 hover:bg-slate-50 dark:hover:bg-slate-900 cursor-pointer rounded">{day.day}</div>
-						{/if}
-					{/each}
+					<div class="grid grid-cols-7 gap-1.5 text-center text-xs">
+						{#each calendarDays as day}
+							{@const isToday = day.isCurrentMonth && day.day === new Date().getDate() && currentViewDate.getMonth() === new Date().getMonth() && currentViewDate.getFullYear() === new Date().getFullYear()}
+							{#if !day.isCurrentMonth}
+								<div class="text-slate-300 dark:text-slate-600 font-medium py-2 rounded-lg opacity-40">
+									{day.day}
+								</div>
+							{:else if day.isHighlight}
+								<div class="{day.highlightClass} py-2 rounded-lg transition-all hover:scale-105 cursor-pointer font-bold">
+									{day.day}
+								</div>
+							{:else if isToday}
+								<div class="font-extrabold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-950/70 border border-blue-400 dark:border-blue-600 py-2 rounded-lg shadow-xs cursor-pointer">
+									{day.day}
+								</div>
+							{:else}
+								<div class="font-semibold {day.isSunday ? 'text-red-500 font-bold' : 'text-slate-700 dark:text-slate-300'} py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer">
+									{day.day}
+								</div>
+							{/if}
+						{/each}
+					</div>
 				</div>
 
-								<div class="flex items-center justify-between text-[10px] font-bold border-t border-slate-100 dark:border-slate-700 pt-4">
-					<div class="flex items-center gap-1 text-red-600"><div class="w-2 h-2 bg-red-500 rounded-sm"></div> Kunjungan Industri</div>
-					<div class="flex items-center gap-1 text-blue-600"><div class="w-2 h-2 bg-blue-600 rounded-sm"></div> Kegiatan Internal</div>
-					<div class="flex items-center gap-1 text-amber-600"><div class="w-2 h-2 bg-amber-500 rounded-sm"></div> Lainnya</div>
+								<div class="flex items-center justify-between text-[11px] font-semibold border-t border-slate-100 dark:border-slate-700 pt-4 flex-wrap gap-2">
+					<div class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold"><div class="w-2.5 h-2.5 bg-emerald-500 rounded-sm"></div> Kunjungan Industri</div>
+					<div class="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-bold"><div class="w-2.5 h-2.5 bg-blue-600 rounded-sm"></div> Kegiatan Internal</div>
+					<div class="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-bold"><div class="w-2.5 h-2.5 bg-amber-500 rounded-sm"></div> Lainnya</div>
 				</div>
 			</div>
 
@@ -671,10 +686,16 @@
 						<span class="{activity.badgeClass} text-[10px] font-bold px-2 py-0.5 rounded">{activity.type}</span>
 						<span class="text-xs font-bold text-slate-800 dark:text-slate-100">{formatDate(activity.date)}</span>
 					</div>
-					<h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2 truncate" title={activity.title}>{activity.title}</h4>
-					<div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-						<div class="flex items-center gap-1"><Clock size={12}/> {activity.time}</div>
-						<div class="flex items-center gap-1 truncate max-w-[120px]" title={activity.location}><MapPin size={12}/> {activity.location}</div>
+					<h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2.5" title={activity.title}>{activity.title}</h4>
+					<div class="mt-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/80 space-y-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+						<div class="flex items-center gap-2">
+							<Clock size={13} class="shrink-0 text-blue-500" />
+							<span>{activity.time}</span>
+						</div>
+						<div class="flex items-start gap-2 leading-relaxed">
+							<MapPin size={13} class="shrink-0 text-rose-500 mt-0.5" />
+							<span class="text-slate-700 dark:text-slate-300 font-medium break-words">{activity.location}</span>
+						</div>
 					</div>
 				</div>
 				{/each}
