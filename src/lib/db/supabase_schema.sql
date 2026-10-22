@@ -120,6 +120,14 @@ CREATE TABLE IF NOT EXISTS industry_visits (
     jenis_kendaraan TEXT DEFAULT '',
     status TEXT DEFAULT 'Menunggu Verifikasi',
     dokumen TEXT DEFAULT '',
+    registration_number TEXT DEFAULT '',
+    applicant_address TEXT DEFAULT '',
+    province TEXT DEFAULT '',
+    regency TEXT DEFAULT '',
+    district TEXT DEFAULT '',
+    village TEXT DEFAULT '',
+    reply_letter_number TEXT DEFAULT '',
+    lokasi_penerimaan TEXT DEFAULT '',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
