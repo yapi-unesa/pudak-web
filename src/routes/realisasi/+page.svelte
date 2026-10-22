@@ -1,5 +1,6 @@
 <script>
 	import { db, dbActions } from '$lib/db.svelte.js';
+	import { toast } from '$lib/toast.svelte.js';
 	import {
 		ClipboardCheck,
 		Search,
@@ -91,6 +92,7 @@
 		);
 
 		showDisburseModal = false;
+		toast.success('Dana bantuan berhasil disalurkan / dicairkan!');
 	}
 
 	function openPrintPreview(realization, type) {

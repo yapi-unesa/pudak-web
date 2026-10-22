@@ -2,6 +2,7 @@
 	import { db, dbActions } from '$lib/db.svelte.js';
 	import { ArrowLeft, Save } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
+	import { toast } from '$lib/toast.svelte.js';
 	import { page } from '$app/stores';
 
 	// Proposal identity is entered manually by the operator.
@@ -65,6 +66,7 @@
 	});
 
 	function handleCancel() {
+		toast.success(editingProposal ? 'Proposal berhasil diperbarui!' : 'Proposal baru berhasil diajukan!');
 		goto('/proposal');
 	}
 
@@ -132,6 +134,7 @@
 			});
 		}
 
+		toast.success(editingProposal ? 'Proposal berhasil diperbarui!' : 'Proposal baru berhasil diajukan!');
 		goto('/proposal');
 	}
 </script>

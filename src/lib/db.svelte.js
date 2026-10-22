@@ -200,6 +200,7 @@ db.industry_visits = db.industry_visits.filter(
 // Synchronize from Supabase
 export async function syncFromSupabase() {
 	if (!browser) return;
+	db.isLoading = true;
 	try {
 		const [
 			{ data: budgetsData, error: errBudgets },
@@ -257,6 +258,8 @@ export async function syncFromSupabase() {
 		dbActions.saveAll();
 	} catch (err) {
 		console.error('Failed to sync data with Supabase:', err);
+	} finally {
+		db.isLoading = false;
 	}
 }
 

@@ -389,7 +389,7 @@
 						<Files size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalProposalsCount}</h3>
+				{#if db.isLoading && db.proposals.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalProposalsCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					<span class="text-emerald-500 flex items-center font-semibold mr-1"><TrendingUp size={14} class="mr-0.5" /> 100%</span> aktif terdaftar
 				</div>
@@ -406,7 +406,7 @@
 						<CheckCircle size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{approvedProposalsCount}</h3>
+				{#if db.isLoading && db.proposals.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{approvedProposalsCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					<span class="text-emerald-500 font-semibold mr-1">40%</span> dari total proposal
 				</div>
@@ -423,7 +423,7 @@
 						<MessageSquare size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalComplaintsCount}</h3>
+				{#if db.isLoading && db.complaints.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalComplaintsCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Total laporan dari masyarakat
 				</div>
@@ -440,7 +440,7 @@
 						<MapPin size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{binaWilayahCount}</h3>
+				{#if db.isLoading && db.proposals.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{binaWilayahCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Usulan pembangunan area ring
 				</div>
@@ -457,7 +457,7 @@
 						<Megaphone size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{kehumasanCount}</h3>
+				{#if db.isLoading && db.proposals.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{kehumasanCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Dukungan kegiatan masyarakat
 				</div>
@@ -474,7 +474,7 @@
 						<Banknote size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-2xl font-bold text-slate-800 dark:text-slate-100 truncate" title={formatRupiah(totalDisbursedAmount)}>{formatShortRupiah(totalDisbursedAmount)}</h3>
+				{#if db.isLoading && db.realizations.length === 0}<div class="h-9 w-24 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-2xl font-bold text-slate-800 dark:text-slate-100 truncate" title={formatRupiah(totalDisbursedAmount)}>{formatShortRupiah(totalDisbursedAmount)}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Dari pagu anggaran CSR
 				</div>
@@ -491,7 +491,7 @@
 						<Building2 size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalIndustryVisitsCount}</h3>
+				{#if db.isLoading && db.industry_visits.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{totalIndustryVisitsCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Kunjungan pabrik terdaftar
 				</div>
@@ -508,7 +508,7 @@
 						<Clock size={20} />
 					</div>
 				</div>
-				<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{inProcessProposalsCount}</h3>
+				{#if db.isLoading && db.proposals.length === 0}<div class="h-9 w-16 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-3xl font-bold text-slate-800 dark:text-slate-100">{inProcessProposalsCount}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
 					Menunggu tindak lanjut
 				</div>

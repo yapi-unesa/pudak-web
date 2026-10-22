@@ -1,5 +1,7 @@
 <script>
     import { db, dbActions } from '$lib/db.svelte.js';
+	import { confirmModal } from '$lib/modal.svelte.js';
+	import { toast } from '$lib/toast.svelte.js';
     import { Search, Trash2, FileText, ChevronLeft, ChevronRight, Eye } from 'lucide-svelte';
 
     let searchQuery = $state('');
@@ -29,9 +31,16 @@
     );
 
     function handleDelete(row) {
-        if (confirm(`Apakah Anda yakin ingin menghapus program "${row.nama || row.kode}"?`)) {
-            dbActions.deleteInisiasi(row.id);
-        }
+        confirmModal.open({
+            title: 'Hapus Program Inisiasi',
+            message: `Apakah Anda yakin ingin menghapus program "${row.nama || row.kode}"?`,
+            confirmText: 'Ya, Hapus',
+            danger: true,
+            onConfirm: () => {
+                dbActions.deleteInisiasi(row.id);
+                toast.success(`Program "${row.nama || row.kode}" berhasil dihapus.`);
+            }
+        });
     }
 
     function openDetail(row) {

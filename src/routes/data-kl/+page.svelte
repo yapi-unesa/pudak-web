@@ -1,5 +1,7 @@
 <script>
 	import { db, dbActions } from '$lib/db.svelte.js';
+	import { confirmModal } from '$lib/modal.svelte.js';
+	import { toast } from '$lib/toast.svelte.js';
 	import { Building, Search, Plus, Edit, Trash2, X, Check, MapPin, Award } from 'lucide-svelte';
 
 	let searchQuery = $state('');
@@ -138,9 +140,16 @@
 			return;
 		}
 
-		if (confirm(`Apakah Anda yakin ingin menghapus lembaga "${name}"?`)) {
-			dbActions.deleteInstitution(id);
-		}
+		confirmModal.open({
+			title: 'Hapus Lembaga',
+			message: `Apakah Anda yakin ingin menghapus lembaga "${name}"? Tindakan ini tidak dapat dibatalkan.`,
+			confirmText: 'Ya, Hapus',
+			danger: true,
+			onConfirm: () => {
+				dbActions.deleteInstitution(id);
+				toast.success(`Lembaga "${name}" berhasil dihapus.`);
+			}
+		});
 	}
 </script>
 

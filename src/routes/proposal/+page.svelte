@@ -1,5 +1,7 @@
 <script>
 	import { db, dbActions } from '$lib/db.svelte.js';
+	import { confirmModal } from '$lib/modal.svelte.js';
+	import { toast } from '$lib/toast.svelte.js';
 	import {
 		Plus,
 		Search,
@@ -95,9 +97,16 @@
 	}
 
 	function handleDelete(id) {
-		if (confirm(`Apakah Anda yakin ingin menghapus proposal ${id}?`)) {
-			dbActions.deleteProposal(id);
-		}
+		confirmModal.open({
+			title: 'Hapus Proposal',
+			message: `Apakah Anda yakin ingin menghapus proposal ${id}? Data yang dihapus tidak dapat dikembalikan.`,
+			confirmText: 'Ya, Hapus',
+			danger: true,
+			onConfirm: () => {
+				dbActions.deleteProposal(id);
+				toast.success(`Proposal ${id} berhasil dihapus.`);
+			}
+		});
 	}
 
 	function getEvaluationPath(item) {

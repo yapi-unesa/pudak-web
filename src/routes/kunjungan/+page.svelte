@@ -1,5 +1,7 @@
 <script>
 	import { db, dbActions } from '$lib/db.svelte.js';
+	import { confirmModal } from '$lib/modal.svelte.js';
+	import { toast } from '$lib/toast.svelte.js';
 	import {
 		Search,
 		Calendar as CalIcon,
@@ -26,9 +28,16 @@
 	let filterLevel = $state('');
 
 	function handleDelete(id) {
-		if (confirm('Apakah Anda yakin ingin menghapus kunjungan ini?')) {
-			dbActions.deleteVisit(id);
-		}
+		confirmModal.open({
+			title: 'Hapus Kunjungan Industri',
+			message: `Apakah Anda yakin ingin menghapus data kunjungan ini? Tindakan ini tidak dapat dibatalkan.`,
+			confirmText: 'Ya, Hapus',
+			danger: true,
+			onConfirm: () => {
+				dbActions.deleteVisit(id);
+				toast.success('Data kunjungan berhasil dihapus.');
+			}
+		});
 	}
 
 	// Evaluasi / Surat Balasan Kunjungan

@@ -2,6 +2,7 @@
 	import { db, dbActions } from '$lib/db.svelte.js';
 	import { ArrowLeft, Save } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
+	import { toast } from '$lib/toast.svelte.js';
 	import { page } from '$app/stores';
 
 	// Proposal identity is entered manually by the operator.
@@ -69,7 +70,8 @@
 			village: village.trim()
 		});
 
-		goto(`/kunjungan`);
+		toast.success('Pengajuan kunjungan industri berhasil ditambahkan!');
+		goto('/kunjungan');
 	}
 </script>
 
