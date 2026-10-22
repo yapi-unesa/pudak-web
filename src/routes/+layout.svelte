@@ -100,11 +100,9 @@
 
 		<!-- Desktop Sidebar (Hidden on Mobile) -->
 		<aside class="hidden md:flex w-48 shrink-0 flex-col bg-slate-900 text-slate-300 print:hidden z-20">
-			<div class="flex h-16 items-center justify-center gap-2 border-b border-slate-800">
-				<div class="h-7 w-7 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-					P
-				</div>
-				<h1 class="text-2xl font-bold tracking-wider text-white">PUDAK</h1>
+			<div class="flex h-16 items-center justify-center gap-2.5 border-b border-slate-800 px-3">
+				<img src="/logo_pudak.png" alt="Logo PUDAK" class="h-8 w-8 object-contain rounded-md" />
+				<h1 class="text-xl font-bold tracking-wider text-white">PUDAK</h1>
 			</div>
 
 			<nav class="flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-5">
@@ -157,9 +155,7 @@
 		>
 			<div class="flex h-16 items-center justify-between px-5 border-b border-slate-800">
 				<div class="flex items-center gap-2.5">
-					<div class="h-7 w-7 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-						P
-					</div>
+					<img src="/logo_pudak.png" alt="Logo PUDAK" class="h-8 w-8 object-contain rounded-md" />
 					<h1 class="text-xl font-bold tracking-wider text-white">PUDAK</h1>
 				</div>
 				<button
@@ -227,9 +223,7 @@
 						<Menu size={24} />
 					</button>
 					<div class="flex items-center gap-2">
-						<div class="h-6 w-6 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
-							P
-						</div>
+						<img src="/logo_pudak.png" alt="Logo PUDAK" class="h-7 w-7 object-contain rounded-md" />
 						<span class="text-lg font-bold tracking-wider text-slate-900 dark:text-white">PUDAK</span>
 					</div>
 				</div>

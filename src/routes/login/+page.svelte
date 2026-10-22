@@ -40,8 +40,8 @@
             
             <!-- Logo Section -->
             <div class="flex items-center gap-4 mb-20 relative z-10">
-                <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-sm">
-                    <Building2 class="text-white" size={24} />
+                <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-sm p-1.5 shadow-sm">
+                    <img src="/logo_pudak.png" alt="Logo PUDAK" class="h-full w-full object-contain" />
                 </div>
                 <div>
                     <h1 class="text-xl font-bold tracking-wide">PUDAK</h1>
