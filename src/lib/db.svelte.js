@@ -252,7 +252,14 @@ export async function syncFromSupabase() {
 		if (visitsData) db.industry_visits = visitsData;
 		if (compData) db.complaints = compData;
 		if (docsData) db.documents = docsData;
-		if (inisData) db.inisiasi = inisData;
+		if (inisData) {
+			db.inisiasi = inisData.map((item) => ({
+				...item,
+				id: String(item.id),
+				posAnggaran: item.posanggaran || item.posAnggaran || 'Bina Wilayah',
+				targetOutput: item.targetoutput || item.targetOutput || ''
+			}));
+		}
 		if (eventsData) db.internal_events = eventsData;
 
 		dbActions.saveAll();
@@ -730,7 +737,7 @@ export const dbActions = {
 			posAnggaran: init.posAnggaran || 'Bina Wilayah',
 			tanggal: init.tanggal || init.date || new Date().toISOString().split('T')[0],
 			realisasi: init.realisasi || (init.budget_estimate ? `Rp ${Number(init.budget_estimate).toLocaleString('id-ID')}` : 'Rp 0'),
-			status: init.status || 'ONPROGRES',
+			status: init.status || 'ACC',
 			deskripsi: init.deskripsi || init.description || '',
 			targetOutput: init.targetOutput || '',
 			title: init.nama || init.title || '',
@@ -743,10 +750,33 @@ export const dbActions = {
 		this.saveAll();
 
 		try {
-			const { data } = await supabase.from('inisiasi').insert(newInit).select();
+			const payload = {
+				kode: newInit.kode,
+				nama: newInit.nama,
+				pilar: newInit.pilar,
+				posanggaran: newInit.posAnggaran,
+				tanggal: newInit.tanggal,
+				realisasi: newInit.realisasi,
+				status: newInit.status,
+				deskripsi: newInit.deskripsi,
+				targetoutput: newInit.targetOutput,
+				title: newInit.title,
+				category: newInit.category,
+				date: newInit.date,
+				budget_estimate: newInit.budget_estimate,
+				description: newInit.description
+			};
+			const { data, error } = await supabase.from('inisiasi').insert(payload).select();
+			if (error) console.error('Supabase addInisiasi error:', error);
 			if (data && data[0]) {
-				newInit.id = data[0].id;
-				db.inisiasi = db.inisiasi.map(x => x === newInit ? data[0] : x);
+				const inserted = data[0];
+				newInit.id = String(inserted.id);
+				db.inisiasi = db.inisiasi.map(x => x === newInit ? {
+					...x,
+					id: String(inserted.id),
+					posAnggaran: inserted.posanggaran || x.posAnggaran,
+					targetOutput: inserted.targetoutput || x.targetOutput
+				} : x);
 				this.saveAll();
 			}
 		} catch (e) {
@@ -757,11 +787,14 @@ export const dbActions = {
 	},
 
 	async updateInisiasi(id, updates) {
-		db.inisiasi = db.inisiasi.map((x) => (x.id === id ? { ...x, ...updates } : x));
+		db.inisiasi = db.inisiasi.map((x) => (String(x.id) === String(id) ? { ...x, ...updates } : x));
 		this.saveAll();
 
 		try {
-			await supabase.from('inisiasi').update(updates).eq('id', id);
+			const payload = { ...updates };
+			if (updates.posAnggaran) payload.posanggaran = updates.posAnggaran;
+			if (updates.targetOutput) payload.targetoutput = updates.targetOutput;
+			await supabase.from('inisiasi').update(payload).eq('id', id);
 		} catch (e) {
 			console.error('Supabase updateInisiasi error:', e);
 		}

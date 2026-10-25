@@ -2,7 +2,7 @@
     import { db, dbActions } from '$lib/db.svelte.js';
 	import { confirmModal } from '$lib/modal.svelte.js';
 	import { toast } from '$lib/toast.svelte.js';
-    import { Search, Trash2, FileText, ChevronLeft, ChevronRight, Eye } from 'lucide-svelte';
+    import { Search, Trash2, FileText, ChevronLeft, ChevronRight, Eye, Check } from 'lucide-svelte';
 
     let searchQuery = $state('');
     let entriesToShow = $state(10);
@@ -121,7 +121,11 @@
                             {row.realisasi || 'Rp 0'}
                         </td>
                         <td class="px-4 py-3 text-center border-r border-slate-200 dark:border-slate-700">
-                            {#if (row.status || '').toUpperCase() === 'ONPROGRES'}
+                            {#if (row.status || '').toUpperCase() === 'ACC' || (row.status || '').toUpperCase() === 'DISETUJUI'}
+                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 uppercase tracking-wider">
+                                    <Check size={12} /> ACC
+                                </span>
+                            {:else if (row.status || '').toUpperCase() === 'ONPROGRES'}
                                 <span class="inline-flex items-center rounded-full border border-amber-500/50 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 uppercase tracking-wider">
                                     ONPROGRES
                                 </span>
@@ -227,7 +231,21 @@
             {/if}
         </div>
 
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
+            <div>
+                {#if (selectedItem.status || '').toUpperCase() !== 'ACC'}
+                    <button
+                        onclick={async () => {
+                            await dbActions.updateInisiasi(selectedItem.id, { status: 'ACC' });
+                            selectedItem.status = 'ACC';
+                            toast.success(`Program ${selectedItem.kode} berhasil disetujui / ACC!`);
+                        }}
+                        class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors shadow-xs"
+                    >
+                        <Check size={14} /> ACC Program Ini
+                    </button>
+                {/if}
+            </div>
             <button onclick={closeDetail} class="px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-lg text-sm transition-colors">
                 Tutup
             </button>

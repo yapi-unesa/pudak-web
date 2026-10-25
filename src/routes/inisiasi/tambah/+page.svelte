@@ -1,7 +1,8 @@
 <script>
     import { db, dbActions } from '$lib/db.svelte.js';
-    import { ArrowLeft, ChevronRight } from 'lucide-svelte';
+    import { ArrowLeft, ChevronRight, Check } from 'lucide-svelte';
     import { goto } from '$app/navigation';
+    import { toast } from '$lib/toast.svelte.js';
 
     let pilar = $state('Ekonomi, Lingkungan');
     let namaProgram = $state('');
@@ -34,7 +35,7 @@
         goto('/inisiasi');
     }
 
-    function handleSave(statusChoice = 'ONPROGRES') {
+    async function handleSave(statusChoice = 'ACC') {
         if (!namaProgram.trim()) {
             alert('Mohon masukkan Nama Program Inisiasi terlebih dahulu!');
             return;
@@ -43,7 +44,7 @@
         const rawNilai = rencanaNilai ? String(rencanaNilai).replace(/\D/g, '') : '0';
         const formattedNilai = rawNilai && Number(rawNilai) > 0 ? `Rp ${Number(rawNilai).toLocaleString('id-ID')}` : 'Rp 0';
 
-        dbActions.addInisiasi({
+        await dbActions.addInisiasi({
             kode: kodeProgram,
             pilar: pilar,
             nama: namaProgram.trim(),
@@ -55,6 +56,7 @@
             targetOutput: targetOutput.trim()
         });
 
+        toast.success(`Program inisiasi "${namaProgram.trim()}" berhasil disimpan dengan status ACC!`);
         goto('/inisiasi');
     }
 </script>
@@ -165,11 +167,8 @@
                 Batal & Keluar
             </button>
             <div class="flex flex-col sm:flex-row gap-3">
-                <button type="button" onclick={() => handleSave('DRAFT')} class="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-lg text-sm transition-colors">
-                    Simpan sebagai Draft
-                </button>
-                <button type="button" onclick={() => handleSave('ONPROGRES')} class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-sm transition-colors shadow-sm">
-                    Simpan & Daftarkan Program Inisiasi
+                <button type="button" onclick={() => handleSave('ACC')} class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
+                    <Check size={16} /> Simpan & Langsung ACC
                 </button>
             </div>
         </div>
