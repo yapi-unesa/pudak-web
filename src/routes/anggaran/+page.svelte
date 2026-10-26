@@ -1,5 +1,5 @@
 <script>
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { Pencil, Check, X, Calendar as CalIcon, Filter, ArrowUpDown } from 'lucide-svelte';
 
 	// State
@@ -543,7 +543,7 @@
 										<div class="font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">{item.registration_number}</div>
 									</td>
 									<td class="px-6 py-4 align-top whitespace-nowrap">
-										<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">{item.proposal_id}</span>
+										<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">{formatProposalId(item.proposal_id)}</span>
 									</td>
 									<td class="px-6 py-4 align-top">
 										<div class="font-bold text-slate-800 dark:text-slate-100 mb-0.5">{item.program_name}</div>

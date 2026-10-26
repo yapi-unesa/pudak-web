@@ -1,6 +1,6 @@
 <script>
 	import { page } from '$app/stores';
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { goto } from '$app/navigation';
 	import UploadDokumen from '$lib/components/UploadDokumen.svelte';
 	import {
@@ -32,7 +32,7 @@
 	} from 'lucide-svelte';
 
 	let proposalId = $derived(($page.params.id ?? '').replace(/^(.+-\d{4})-(.+)$/, '$1/$2'));
-	const proposal = $derived(db.proposals.find((item) => item.id === proposalId));
+	const proposal = $derived(db.proposals.find((item) => item.id === proposalId || formatProposalId(item.id) === formatProposalId(proposalId)));
 	// Detect proposal type: from DB first, fallback to URL path segment
 	const urlPath = $derived($page.url.pathname);
 	const proposalTypeFromUrl = $derived(
@@ -194,8 +194,13 @@
 	}));
 	const stages = $derived(isSponsorship ? sponsorshipStages : otherProposalStages);
 
+	function formatEvaluationNumber(num) {
+		if (!num) return '';
+		return String(num).replace(/^([LK])(\d+)/, '$1.$2');
+	}
+
 	function createEvaluationNumber() {
-		return `${proposalId}/B/HM.05.01/KL/UPB/2026`;
+		return `${formatProposalId(proposalId)}/B/HM.05.01/KL/UPB/2026`;
 	}
 
 	$effect(() => {
@@ -273,7 +278,7 @@
 			evaluationDate = proposal.evaluation_date || new Date().toISOString().split('T')[0];
 			letterDate = proposal.letter_date || proposal.date_received || '';
 			sponsorshipCompensation = proposal.sponsorship_compensation || '';
-			evaluationNumber = createEvaluationNumber();
+			evaluationNumber = proposal.evaluation_number ? formatEvaluationNumber(proposal.evaluation_number) : createEvaluationNumber();
 			usulDana = proposal.usul_dana ?? proposalType === 'Bantuan Dana / Sponsorship';
 			nominalDana =
 				proposal.nominal_dana && proposal.nominal_dana !== '-'
@@ -397,7 +402,7 @@
 			selectedActivity = documentActivity;
 		}
 		const updated = dbActions.updateProposal(proposalId, {
-			evaluation_number: evaluationNumber || createEvaluationNumber(),
+			evaluation_number: formatEvaluationNumber(evaluationNumber || createEvaluationNumber()),
 			letter_date: letterDate || null,
 			sponsorship_compensation: String(sponsorshipCompensation || '').trim() || null,
 			document_region: documentRegion,
@@ -598,7 +603,7 @@
 											size: 24
 										}),
 										new TextRun({
-											text: `Nomor : ${evaluationNumber || createEvaluationNumber()}`,
+											text: `Nomor : ${formatEvaluationNumber(evaluationNumber || createEvaluationNumber())}`,
 											bold: true,
 											size: 24,
 											break: 1
@@ -1140,7 +1145,7 @@
 			<div>
 				<div class="mb-3 flex items-center gap-3">
 					<span class="rounded-md bg-blue-50 px-3 py-1 font-mono text-sm font-bold text-blue-900"
-						># {proposalId}</span
+						># {formatProposalId(proposalId)}</span
 					>
 					<span class="h-6 w-px bg-slate-200 dark:bg-slate-700"></span>
 					<span class="font-semibold text-slate-800 dark:text-slate-100"
@@ -2103,7 +2108,7 @@
 									Evaluasi Usulan Pemberian Bantuan/Sponsorship
 								</p>
 								<p class="text-[13px] leading-tight font-extrabold uppercase">
-									Nomor : {evaluationNumber || createEvaluationNumber()}
+									Nomor : {formatEvaluationNumber(evaluationNumber || createEvaluationNumber())}
 								</p>
 							</div>
 						</div>

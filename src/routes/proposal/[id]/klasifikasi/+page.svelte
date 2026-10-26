@@ -1,11 +1,11 @@
 <script>
 	import { page } from '$app/stores';
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { goto } from '$app/navigation';
 	import { ArrowLeft, ArrowRight, Check, FileText } from 'lucide-svelte';
 
 	let proposalId = $derived(($page.params.id ?? '').replace(/^(.+-\d{4})-(.+)$/, '$1/$2'));
-	const proposal = $derived(db.proposals.find((item) => item.id === proposalId));
+	const proposal = $derived(db.proposals.find((item) => item.id === proposalId || formatProposalId(item.id) === formatProposalId(proposalId)));
 
 	let proposalType = $state('Bantuan Dana / Sponsorship');
 	let initialized = $state(false);
@@ -62,7 +62,7 @@
 			<div class="rounded-lg bg-blue-100 p-2 text-blue-600"><FileText size={22} /></div>
 			<div>
 				<h2 class="font-semibold text-slate-800 dark:text-slate-100">{proposal?.institution_name || 'Proposal'}</h2>
-				<p class="font-mono text-xs text-slate-500 dark:text-slate-400">{proposalId}</p>
+				<p class="font-mono text-xs text-slate-500 dark:text-slate-400">{formatProposalId(proposalId)}</p>
 			</div>
 		</div>
 

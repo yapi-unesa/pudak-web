@@ -1,5 +1,5 @@
 <script>
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { confirmModal } from '$lib/modal.svelte.js';
 	import { toast } from '$lib/toast.svelte.js';
 	import {
@@ -91,6 +91,7 @@
 			const matchesSearch =
 				searchQuery === '' ||
 				p.id.toLowerCase().includes(normalizedSearch) ||
+				formatProposalId(p.id).toLowerCase().includes(normalizedSearch) ||
 				p.institution_name.toLowerCase().includes(normalizedSearch);
 			const matchesRegion = filterRegion === '' || p.region === filterRegion;
 			const matchesCategory = filterCategory === '' || p.category === filterCategory;
@@ -148,7 +149,7 @@
 				'Sarana Prasarana': 'sarana-prasarana',
 				'Kunjungan Industri': 'kunjungan-industri'
 			}[item.proposal_type] || 'sponsorship';
-		return `/proposal/${item.id.replace('/', '-')}/evaluasi/${typePath}`;
+		return `/proposal/${formatProposalId(item.id).replace('/', '-')}/evaluasi/${typePath}`;
 	}
 
 	function resetFilters() {
@@ -380,7 +381,7 @@
 					{:else}
 						{#each filteredProposals as item}
 							<tr class="group transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/50">
-								<td class="px-6 py-4 font-medium whitespace-nowrap text-slate-900 dark:text-white">{item.id}</td>
+								<td class="px-6 py-4 font-medium whitespace-nowrap text-slate-900 dark:text-white">{formatProposalId(item.id)}</td>
 								<td class="px-6 py-4 whitespace-nowrap text-slate-600 dark:text-slate-400">{item.registration_number || '-'}</td>
 								<td class="px-6 py-4 whitespace-nowrap text-slate-600 dark:text-slate-400">{item.date_received}</td>
 								<td class="px-6 py-4">

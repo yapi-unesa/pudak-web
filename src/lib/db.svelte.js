@@ -180,6 +180,11 @@ if (browser) {
 	db.internal_events = DEFAULT_INTERNAL_EVENTS;
 }
 
+export function formatProposalId(id) {
+	if (!id) return '';
+	return String(id).replace(/^([LK])(\d+)/, '$1.$2');
+}
+
 // Remove legacy seed data if any
 const excludedProposalIds = new Set(
 	db.proposals
@@ -196,6 +201,40 @@ db.realizations = db.realizations.filter(
 db.industry_visits = db.industry_visits.filter(
 	(visit) => !visit.instansi?.includes(EXCLUDED_REGION)
 );
+
+// Normalize proposal IDs (e.g. L010 -> L.010, K001 -> K.001)
+if (browser) {
+	let migrated = false;
+	db.proposals = db.proposals.map((p) => {
+		const formatted = formatProposalId(p.id);
+		if (formatted !== p.id) {
+			migrated = true;
+			return { ...p, id: formatted };
+		}
+		return p;
+	});
+	db.realizations = db.realizations.map((r) => {
+		const formatted = formatProposalId(r.proposal_id);
+		if (formatted !== r.proposal_id) {
+			migrated = true;
+			return { ...r, proposal_id: formatted };
+		}
+		return r;
+	});
+	db.documents = db.documents.map((d) => {
+		const formatted = formatProposalId(d.linked_id);
+		if (formatted !== d.linked_id) {
+			migrated = true;
+			return { ...d, linked_id: formatted };
+		}
+		return d;
+	});
+	if (migrated) {
+		saveStored('proposals', db.proposals);
+		saveStored('realizations', db.realizations);
+		saveStored('documents', db.documents);
+	}
+}
 
 // Synchronize from Supabase
 export async function syncFromSupabase() {
@@ -247,11 +286,26 @@ export async function syncFromSupabase() {
 		}
 
 		if (instData) db.community_institutions = instData;
-		if (propData) db.proposals = propData;
-		if (realData) db.realizations = realData;
+		if (propData) {
+			db.proposals = propData.map((p) => ({
+				...p,
+				id: formatProposalId(p.id)
+			}));
+		}
+		if (realData) {
+			db.realizations = realData.map((r) => ({
+				...r,
+				proposal_id: formatProposalId(r.proposal_id)
+			}));
+		}
 		if (visitsData) db.industry_visits = visitsData;
 		if (compData) db.complaints = compData;
-		if (docsData) db.documents = docsData;
+		if (docsData) {
+			db.documents = docsData.map((d) => ({
+				...d,
+				linked_id: formatProposalId(d.linked_id)
+			}));
+		}
 		if (inisData) {
 			db.inisiasi = inisData.map((item) => ({
 				...item,
@@ -335,20 +389,20 @@ export const dbActions = {
 
 	// Proposal Actions
 	async addProposal(proposal) {
-		let newId = proposal.id;
+		let newId = proposal.id ? formatProposalId(proposal.id) : '';
 		if (!newId) {
-			const prefix = (proposal.proposal_type === 'Kunjungan Industri') ? 'K' : 'L';
+			const prefix = (proposal.proposal_type === 'Kunjungan Industri') ? 'K.' : 'L.';
 			
 			let maxNum = 0;
 			if (typeof localStorage !== 'undefined') {
-				maxNum = parseInt(localStorage.getItem(`pudak_max_proposal_${prefix}`) || '0', 10);
+				maxNum = parseInt(localStorage.getItem(`pudak_max_proposal_${prefix}`) || localStorage.getItem(`pudak_max_proposal_${prefix.replace('.', '')}`) || '0', 10);
 			}
 
 			if (maxNum === 0) {
 				const existingIds = db.proposals
 					.map((p) => p.id)
-					.filter((id) => id && id.startsWith(prefix))
-					.map((id) => parseInt(id.replace(prefix, ''), 10))
+					.filter((id) => id && (id.startsWith(prefix) || id.startsWith(prefix.replace('.', ''))))
+					.map((id) => parseInt(id.replace(/^[LK]\.?/, ''), 10))
 					.filter((num) => !isNaN(num));
 				maxNum = existingIds.length > 0 ? Math.max(...existingIds) : 0;
 			}
@@ -411,7 +465,7 @@ export const dbActions = {
 	async addProposalHistory(id, status, user) {
 		let updatedHistory = [];
 		db.proposals = db.proposals.map((p) => {
-			if (p.id === id) {
+			if (p.id === id || formatProposalId(p.id) === formatProposalId(id)) {
 				const history = p.history || [];
 				updatedHistory = [...history, { date: new Date().toISOString(), status, user }];
 				return {
@@ -433,7 +487,7 @@ export const dbActions = {
 		let updated = false;
 		let mergedRecord = null;
 		db.proposals = db.proposals.map((p) => {
-			if (p.id === id) {
+			if (p.id === id || formatProposalId(p.id) === formatProposalId(id)) {
 				updated = true;
 				const merged = { ...p, ...updates };
 				
@@ -451,7 +505,7 @@ export const dbActions = {
 					if (isCompletedRealization) {
 						const txDate = updates.transaction_date || new Date().toISOString().split('T')[0];
 						db.realizations = db.realizations.map(r => 
-							r.proposal_id === id ? { 
+							(r.proposal_id === id || formatProposalId(r.proposal_id) === formatProposalId(id)) ? { 
 								...r, 
 								status: 'Selesai', 
 								disbursed_amount: Number(merged.approved_value || merged.proposed_value || r.disbursed_amount || 0),
@@ -488,9 +542,9 @@ export const dbActions = {
 	},
 
 	async deleteProposal(id) {
-		db.proposals = db.proposals.filter((p) => p.id !== id);
-		db.realizations = db.realizations.filter((r) => r.proposal_id !== id);
-		db.documents = db.documents.filter((d) => d.linked_type === 'Proposal' && d.linked_id !== id);
+		db.proposals = db.proposals.filter((p) => p.id !== id && formatProposalId(p.id) !== formatProposalId(id));
+		db.realizations = db.realizations.filter((r) => r.proposal_id !== id && formatProposalId(r.proposal_id) !== formatProposalId(id));
+		db.documents = db.documents.filter((d) => (d.linked_type !== 'Proposal') || (d.linked_id !== id && formatProposalId(d.linked_id) !== formatProposalId(id)));
 		this.saveAll();
 
 		try {
@@ -506,7 +560,7 @@ export const dbActions = {
 
 	// Realization Actions
 	async addRealizationForProposal(proposalId, value) {
-		const exists = db.realizations.find((r) => r.proposal_id === proposalId);
+		const exists = db.realizations.find((r) => r.proposal_id === proposalId || formatProposalId(r.proposal_id) === formatProposalId(proposalId));
 		if (!exists) {
 			const newRealization = {
 				proposal_id: proposalId,

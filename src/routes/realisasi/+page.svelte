@@ -1,5 +1,5 @@
 <script>
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { toast } from '$lib/toast.svelte.js';
 	import {
 		Search,
@@ -18,7 +18,7 @@
 	const enrichedRealizations = $derived(
 		db.realizations
 			.map((r) => {
-				const proposal = db.proposals.find((p) => p.id === r.proposal_id);
+				const proposal = db.proposals.find((p) => p.id === r.proposal_id || formatProposalId(p.id) === formatProposalId(r.proposal_id));
 				return {
 					...r,
 					institution_name: proposal ? proposal.institution_name : 'Lembaga Tidak Diketahui',
@@ -42,6 +42,7 @@
 				const matchesSearch =
 					searchQuery === '' ||
 					r.proposal_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+					formatProposalId(r.proposal_id).toLowerCase().includes(searchQuery.toLowerCase()) ||
 					r.institution_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
 					(r.spk_number && r.spk_number.toLowerCase().includes(searchQuery.toLowerCase())) ||
 					(r.registration_number && r.registration_number.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -159,7 +160,7 @@
 										{item.registration_number || item.proposal_id || '-'}
 									</div>
 								</td>
-								<td class="px-6 py-4 font-medium text-slate-900 dark:text-white">{item.proposal_id}</td>
+								<td class="px-6 py-4 font-medium text-slate-900 dark:text-white">{formatProposalId(item.proposal_id)}</td>
 								<td class="px-6 py-4 font-semibold text-slate-800 dark:text-slate-100">
 									{item.transaction_date ? new Date(item.transaction_date).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'}) : '-'}
 								</td>
@@ -276,7 +277,7 @@
 							<!-- Nomor & Tanggal -->
 							<div class="flex justify-between items-start text-xs font-sans">
 								<div class="space-y-0.5">
-									<p><strong>Nomor Surat:</strong> {activeRealization.proposal_number || activeRealization.registration_number || ('021/EXT/' + activeRealization.proposal_id + '/2026')}</p>
+									<p><strong>Nomor Surat:</strong> {activeRealization.proposal_number || activeRealization.registration_number || ('021/EXT/' + formatProposalId(activeRealization.proposal_id) + '/2026')}</p>
 									<p><strong>Lampiran:</strong> 1 (Satu) Berkas Proposal & RAB Kegiatan</p>
 									<p><strong>Perihal:</strong> Permohonan Bantuan Dana Program CSR / Kemitraan</p>
 								</div>
@@ -301,7 +302,7 @@
 									Sehubungan dengan pelaksanaan program kemasyarakatan serta pemberdayaan sosial di wilayah <strong>{activeRealization.region}</strong>, bersama ini kami atas nama kepengurusan <strong>{activeRealization.institution_name}</strong> mengajukan permohonan bantuan dana melalui Program Tanggung Jawab Sosial dan Lingkungan (TJSL / CSR) PT Petrokimia Gresik.
 								</p>
 								<div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-1.5 font-sans">
-									<p><strong>ID Proposal:</strong> #{activeRealization.proposal_id}</p>
+									<p><strong>ID Proposal:</strong> #{formatProposalId(activeRealization.proposal_id)}</p>
 									<p><strong>Kategori Bantuan:</strong> {activeRealization.category || 'Bina Wilayah'}</p>
 									<p><strong>Rincian Kegiatan:</strong> {activeRealization.description || ('Dukungan kegiatan ' + (activeRealization.category || 'sosial') + ' bersama ' + activeRealization.institution_name)}</p>
 									<p><strong>Total Estimasi Usulan:</strong> <span class="font-bold text-blue-700 dark:text-blue-400">{formatRupiah(activeRealization.proposed_value)}</span></p>
@@ -359,7 +360,7 @@
 									KUITANSI & BUKTI TRANSFER PEMBAYARAN CSR
 								</h3>
 								<p class="font-sans text-xs text-slate-500">
-									No. Kuitansi: <span class="font-mono font-bold text-slate-800">{activeRealization.receipt_number || ('KWT/CSR/2026/' + (activeRealization.registration_number || activeRealization.proposal_id))}</span>
+									No. Kuitansi: <span class="font-mono font-bold text-slate-800">{activeRealization.receipt_number || ('KWT/CSR/2026/' + (activeRealization.registration_number || formatProposalId(activeRealization.proposal_id)))}</span>
 								</p>
 							</div>
 
@@ -388,7 +389,7 @@
 								<div class="grid grid-cols-3 gap-2">
 									<span class="font-bold text-slate-500 uppercase">Untuk Pembayaran:</span>
 									<span class="col-span-2 text-slate-700 leading-relaxed">
-										Realisasi pencairan bantuan dana hibah proposal ID <strong>#{activeRealization.proposal_id}</strong> ({activeRealization.description || activeRealization.category}).
+										Realisasi pencairan bantuan dana hibah proposal ID <strong>#{formatProposalId(activeRealization.proposal_id)}</strong> ({activeRealization.description || activeRealization.category}).
 									</span>
 								</div>
 								<div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">

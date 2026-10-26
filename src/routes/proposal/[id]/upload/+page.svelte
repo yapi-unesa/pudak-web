@@ -1,6 +1,6 @@
 <script>
 	import { page } from '$app/stores';
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { goto } from '$app/navigation';
 	import {
 		ArrowLeft,
@@ -16,7 +16,7 @@
 	} from 'lucide-svelte';
 
 	let proposalId = $derived(($page.params.id ?? '').replace(/^(.+-\d{4})-(.+)$/, '$1/$2'));
-	const proposal = $derived(db.proposals.find((p) => p.id === proposalId));
+	const proposal = $derived(db.proposals.find((p) => p.id === proposalId || formatProposalId(p.id) === formatProposalId(proposalId)));
 
 	// State for the uploaded documents (simulation)
 	let docs = $state({
