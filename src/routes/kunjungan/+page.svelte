@@ -1,5 +1,5 @@
 <script>
-	import { db, dbActions } from '$lib/db.svelte.js';
+	import { db, dbActions, formatProposalId } from '$lib/db.svelte.js';
 	import { confirmModal } from '$lib/modal.svelte.js';
 	import { toast } from '$lib/toast.svelte.js';
 	import {
@@ -116,7 +116,7 @@
 				v.pic_nama?.toLowerCase()?.includes(searchQuery.toLowerCase());
 
 			const matchesStatus = activeTab === '' || v.status === activeTab;
-			const matchesLevel = filterLevel === '' || v.tingkatan === filterLevel;
+			const matchesLevel = filterLevel === '' || v.tingkatan === filterLevel || (filterLevel === 'Perguruan Tinggi' && (v.tingkatan === 'Perguruan Tinggi' || v.tingkatan === 'Mahasiswa'));
 			const matchesDate = filterDate === '' || (() => {
 				if (!v.tanggal && !v.visit_date) return false;
 				const d = new Date(v.tanggal || v.visit_date);
@@ -173,16 +173,10 @@
 					<Users size={18} />
 				</div>
 			</div>
-			<div class="mt-4 flex items-end gap-3">
+			<div class="mt-4 flex items-center gap-4">
 				<h3 class="text-4xl font-extrabold text-slate-800 dark:text-slate-100">{totalBulanIni}</h3>
-				<span class="mb-1 text-xs font-bold text-emerald-600 flex items-center gap-1">
-					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-					+24% MoM
-				</span>
 			</div>
-			<p class="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-				<span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> 6 kloter terjadwal & selesai
-			</p>
+			<p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kunjungan</p>
 		</div>
 
 		<!-- Card 2 -->
@@ -306,7 +300,7 @@
 						{@const dt = formatMonthDate(visit.tanggal || visit.visit_date)}
 						<tr class="group transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/50">
 							<td class="px-6 py-4 align-middle">
-								<span class="font-mono text-sm font-bold text-slate-700 dark:text-slate-300">{visit.id}</span>
+								<span class="font-mono text-sm font-bold text-slate-700 dark:text-slate-300">{formatProposalId(visit.id)}</span>
 							</td>
 							<td class="px-6 py-4 align-middle">
 								<span class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">{visit.registration_number || '-'}</span>
@@ -321,7 +315,7 @@
 							</td>
 							<td class="px-6 py-4 align-middle">
 								<div class="font-bold text-slate-800 dark:text-slate-100">{visit.instansi || visit.institution_name || 'Tanpa Nama'}</div>
-								<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{visit.tingkatan || '-'}</div>
+								<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{visit.tingkatan === 'Mahasiswa' ? 'Perguruan Tinggi' : (visit.tingkatan || '-')}</div>
 							</td>
 							<td class="px-6 py-4 align-middle">
 								<span class="text-sm font-medium text-slate-700 dark:text-slate-300">{visit.jurusan || '-'}</span>

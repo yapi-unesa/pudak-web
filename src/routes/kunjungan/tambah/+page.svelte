@@ -14,7 +14,7 @@
 	let contactPerson = $state('');
 	let contactPhone = $state('');
 	let nomorSuratProposal = $state('');
-	let klasifikasi = $state('Mahasiswa');
+	let klasifikasi = $state('Perguruan Tinggi');
 	let jurusan = $state('');
 	let jumlahPeserta = $state('');
 	
@@ -46,7 +46,7 @@
 			alert('Masukkan usulan nomor surat terlebih dahulu!');
 			return;
 		}
-		if ((klasifikasi === 'Mahasiswa' || klasifikasi === 'SMA/SMK') && !jurusan.trim()) {
+		if ((klasifikasi === 'Perguruan Tinggi' || klasifikasi === 'Mahasiswa' || klasifikasi === 'SMA/SMK') && !jurusan.trim()) {
 			alert('Masukkan prodi/jurusan terlebih dahulu!');
 			return;
 		}
@@ -194,7 +194,7 @@
 						bind:value={klasifikasi}
 						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
 					>
-						<option value="Mahasiswa">Mahasiswa</option>
+						<option value="Perguruan Tinggi">Perguruan Tinggi</option>
 						<option value="SMA/SMK">SMA/SMK</option>
 						<option value="SMP">SMP</option>
 						<option value="SD">SD</option>
@@ -220,14 +220,16 @@
 					>
 					<input
 						id="jumlah-peserta"
-						type="number"
+						type="text"
+						inputmode="numeric"
 						bind:value={jumlahPeserta}
+						oninput={(e) => { jumlahPeserta = e.target.value.replace(/[^0-9]/g, ''); }}
 						placeholder="Masukkan Jumlah Peserta"
-						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500"
+						class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2 text-sm transition-all outline-none focus:ring-2 focus:ring-blue-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
 					/>
 				</div>
 
-				{#if klasifikasi === 'Mahasiswa' || klasifikasi === 'SMA/SMK'}
+				{#if klasifikasi === 'Perguruan Tinggi' || klasifikasi === 'Mahasiswa' || klasifikasi === 'SMA/SMK'}
 					<div class="space-y-2 md:col-span-2">
 						<label for="jurusan" class="block text-sm font-medium text-slate-700 dark:text-slate-300"
 							>Prodi/Jurusan <span class="text-red-500">*</span></label
