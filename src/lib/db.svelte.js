@@ -443,11 +443,20 @@ export const dbActions = {
 						merged.category = budget.account_name;
 					}
 				}
-				if (updates.flow_status === 'Realisasi' || updates.flow_status === 'Selesai') {
-					this.addRealizationForProposal(id, merged.proposed_value);
-					if (updates.flow_status === 'Selesai') {
+				const isRealizationPhase = updates.flow_status === 'Realisasi' || updates.flow_status === 'Selesai' || updates.flow_status === 'Selesai (Realisasi)' || !!updates.transaction_date;
+				const isCompletedRealization = updates.flow_status === 'Selesai' || updates.flow_status === 'Selesai (Realisasi)' || !!updates.transaction_date;
+
+				if (isRealizationPhase) {
+					this.addRealizationForProposal(id, merged.approved_value || merged.proposed_value);
+					if (isCompletedRealization) {
+						const txDate = updates.transaction_date || new Date().toISOString().split('T')[0];
 						db.realizations = db.realizations.map(r => 
-							r.proposal_id === id ? { ...r, status: 'Selesai', realization_date: new Date().toISOString().split('T')[0] } : r
+							r.proposal_id === id ? { 
+								...r, 
+								status: 'Selesai', 
+								disbursed_amount: Number(merged.approved_value || merged.proposed_value || r.disbursed_amount || 0),
+								realization_date: txDate 
+							} : r
 						);
 					}
 				}
@@ -461,6 +470,16 @@ export const dbActions = {
 		try {
 			const { error } = await supabase.from('proposals').update(updates).eq('id', id);
 			if (error) console.error('Supabase updateProposal error:', error);
+
+			const isCompletedRealization = updates.flow_status === 'Selesai' || updates.flow_status === 'Selesai (Realisasi)' || !!updates.transaction_date;
+			if (isCompletedRealization) {
+				const txDate = updates.transaction_date || new Date().toISOString().split('T')[0];
+				await supabase.from('realizations').update({
+					status: 'Selesai',
+					realization_date: txDate,
+					disbursed_amount: Number(mergedRecord?.approved_value || mergedRecord?.proposed_value || 0)
+				}).eq('proposal_id', id);
+			}
 		} catch (e) {
 			console.error('Supabase updateProposal error:', e);
 		}

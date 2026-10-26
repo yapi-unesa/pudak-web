@@ -59,7 +59,30 @@
 	const evaluationCount = $derived(
 		db.proposals.filter((p) => p.flow_status === 'Berkas' || p.flow_status === 'Evaluasi').length
 	);
-	const completedCount = $derived(db.proposals.filter((p) => p.flow_status === 'Selesai').length);
+	const completedCount = $derived(
+		db.proposals.filter((p) => p.flow_status === 'Selesai' || p.flow_status === 'Selesai (Realisasi)' || p.status === 'Selesai').length
+	);
+
+	function getTabCount(value) {
+		if (value === '') return db.proposals.length;
+		if (value === 'Selesai') {
+			return db.proposals.filter(
+				(p) => p.flow_status === 'Selesai' || p.flow_status === 'Selesai (Realisasi)' || p.status === 'Selesai'
+			).length;
+		}
+		if (value === 'Evaluasi') {
+			return db.proposals.filter(
+				(p) =>
+					p.flow_status === 'Evaluasi' ||
+					p.flow_status?.includes('Persetujuan') ||
+					p.flow_status === 'Upload Dokumen'
+			).length;
+		}
+		if (value === 'Berkas') {
+			return db.proposals.filter((p) => p.flow_status === 'Berkas' || p.flow_status === 'Baru').length;
+		}
+		return db.proposals.filter((p) => p.flow_status === value).length;
+	}
 
 	// Dynamically filtered list of proposals
 	const filteredProposals = $derived(
@@ -71,7 +94,16 @@
 				p.institution_name.toLowerCase().includes(normalizedSearch);
 			const matchesRegion = filterRegion === '' || p.region === filterRegion;
 			const matchesCategory = filterCategory === '' || p.category === filterCategory;
-			const matchesStatus = selectedStatus === '' || p.flow_status === selectedStatus;
+			const matchesStatus =
+				selectedStatus === '' ||
+				(selectedStatus === 'Selesai' &&
+					(p.flow_status === 'Selesai' || p.flow_status === 'Selesai (Realisasi)' || p.status === 'Selesai')) ||
+				(selectedStatus === 'Evaluasi' &&
+					(p.flow_status === 'Evaluasi' ||
+						p.flow_status?.includes('Persetujuan') ||
+						p.flow_status === 'Upload Dokumen')) ||
+				(selectedStatus === 'Berkas' && (p.flow_status === 'Berkas' || p.flow_status === 'Baru')) ||
+				p.flow_status === selectedStatus;
 			
 			const propDate = new Date(p.date_received);
 			const propMonth = String(propDate.getMonth() + 1).padStart(2, '0');
@@ -201,9 +233,7 @@
 				>
 					{tab.label}
 					<span class="ml-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-400"
-						>{tab.value === ''
-							? db.proposals.length
-							: db.proposals.filter((p) => p.flow_status === tab.value).length}</span
+						>{getTabCount(tab.value)}</span
 					>
 				</button>
 			{/each}
@@ -386,27 +416,51 @@
 									{/if}
 								</td>
 								<td class="px-6 py-4 text-center">
-									{#if item.flow_status === 'Selesai'}
+									{#if item.flow_status === 'Selesai' || item.flow_status === 'Selesai (Realisasi)'}
 										<span
-											class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+											class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 dark:bg-emerald-900/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
 										>
-											Selesai
+											Selesai (Realisasi)
 										</span>
 									{:else if item.flow_status === 'Evaluasi'}
 										<span
-											class="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700"
+											class="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400"
 										>
 											Evaluasi Tim
 										</span>
 									{:else if item.flow_status === 'Realisasi'}
 										<span
-											class="inline-flex items-center rounded-full border border-blue-200 bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700"
+											class="inline-flex items-center rounded-full border border-blue-200 bg-blue-100 dark:bg-blue-900/30 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400"
 										>
 											Realisasi
 										</span>
+									{:else if item.flow_status === 'Persetujuan Bapak Doni' || item.flow_status === 'Persetujuan 3B'}
+										<span
+											class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-100 dark:bg-indigo-900/30 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-400"
+										>
+											Persetujuan Bpk Doni
+										</span>
+									{:else if item.flow_status === 'Persetujuan Bapak Taufiq' || item.flow_status === 'Persetujuan 3C'}
+										<span
+											class="inline-flex items-center rounded-full border border-purple-200 bg-purple-100 dark:bg-purple-900/30 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-400"
+										>
+											Persetujuan Bpk Taufiq
+										</span>
+									{:else if item.flow_status === 'Persetujuan Bapak Ari'}
+										<span
+											class="inline-flex items-center rounded-full border border-pink-200 bg-pink-100 dark:bg-pink-900/30 px-2.5 py-1 text-xs font-semibold text-pink-700 dark:text-pink-400"
+										>
+											Persetujuan Bpk Ari
+										</span>
+									{:else if item.flow_status === 'Upload Dokumen'}
+										<span
+											class="inline-flex items-center rounded-full border border-cyan-200 bg-cyan-100 dark:bg-cyan-900/30 px-2.5 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-400"
+										>
+											Upload Dokumen
+										</span>
 									{:else if item.flow_status === 'Ditolak'}
 										<span
-											class="inline-flex items-center rounded-full border border-red-200 bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700"
+											class="inline-flex items-center rounded-full border border-red-200 bg-red-100 dark:bg-red-900/30 px-2.5 py-1 text-xs font-semibold text-red-700 dark:text-red-400"
 										>
 											Ditolak
 										</span>

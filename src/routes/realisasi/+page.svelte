@@ -2,12 +2,9 @@
 	import { db, dbActions } from '$lib/db.svelte.js';
 	import { toast } from '$lib/toast.svelte.js';
 	import {
-		ClipboardCheck,
 		Search,
 		CheckCircle,
 		Printer,
-		Banknote,
-		Calendar as CalIcon,
 		FileText,
 		Receipt,
 		X
@@ -49,7 +46,11 @@
 					(r.spk_number && r.spk_number.toLowerCase().includes(searchQuery.toLowerCase())) ||
 					(r.registration_number && r.registration_number.toLowerCase().includes(searchQuery.toLowerCase()));
 
-				const matchesStatus = filterStatus === '' || r.status === filterStatus;
+				const isCompleted = r.status === 'Selesai' || !!r.transaction_date;
+				const matchesStatus =
+					filterStatus === '' ||
+					(filterStatus === 'Selesai' && isCompleted) ||
+					(filterStatus === 'Proses' && !isCompleted);
 				const matchesMonth = filterMonth === '' || (r.transaction_date && r.transaction_date.startsWith(filterMonth));
 				return matchesSearch && matchesStatus && matchesMonth;
 			})
@@ -63,45 +64,10 @@
 		}).format(number);
 	}
 
-	// Disbursement Modal State
-	let showDisburseModal = $state(false);
-	let selectedProposalId = $state('');
-	let disbursementAmount = $state('');
-	let receiptNumber = $state('');
-	let disburseNotes = $state('');
-
 	// Document Preview Modal State (Hanya 2 dokumen: Berkas Permohonan & Bukti Transfer/Kuitansi)
 	let showDocPreview = $state(false);
 	let activeDocType = $state('permohonan'); // 'permohonan' | 'kuitansi'
 	let activeRealization = $state(null);
-
-	function openDisburseModal(realization) {
-		selectedProposalId = realization.proposal_id;
-		const rawVal = realization.approved_value || realization.proposed_value || 0;
-		disbursementAmount = rawVal ? new Intl.NumberFormat('id-ID').format(rawVal) : '';
-		receiptNumber = `REC-2026-${Math.floor(100 + Math.random() * 900)}`;
-		disburseNotes = '';
-		showDisburseModal = true;
-	}
-
-	function executeDisbursment() {
-		if (!disbursementAmount || !receiptNumber) {
-			alert('Harap isi semua kolom wajib!');
-			return;
-		}
-
-		const parsedAmount = parseFloat(String(disbursementAmount).replace(/\D/g, '')) || 0;
-
-		dbActions.disburseRealization(
-			selectedProposalId,
-			parsedAmount,
-			receiptNumber,
-			disburseNotes
-		);
-
-		showDisburseModal = false;
-		toast.success('Dana bantuan berhasil disalurkan / dicairkan!');
-	}
 
 	function openDocModal(realization, type) {
 		activeRealization = realization;
@@ -148,8 +114,8 @@
 				class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-2 pr-8 pl-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 			>
 				<option value="">Semua Status Realisasi</option>
+				<option value="Selesai">Selesai (Realisasi)</option>
 				<option value="Proses">Dalam Proses</option>
-				<option value="Selesai">Selesai (Cair)</option>
 			</select>
 
 			<input
@@ -207,20 +173,18 @@
 									{item.approved_value ? formatRupiah(item.approved_value) : (item.proposed_value ? formatRupiah(item.proposed_value) : '-')}
 								</td>
 								<td class="px-6 py-4 text-center">
-									{#if item.status === 'Selesai'}
+									{#if item.status === 'Selesai' || item.transaction_date}
 										<span
 											class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 dark:bg-emerald-900/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
 										>
-											Selesai (Cair)
+											Selesai (Realisasi)
 										</span>
 									{:else}
-										<button
-											onclick={() => openDisburseModal(item)}
-											class="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 transition-colors shadow-xs"
-											title="Klik untuk eksekusi pencairan dana"
+										<span
+											class="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400"
 										>
-											<Banknote size={13} /> Cairkan Dana
-										</button>
+											Dalam Proses
+										</span>
 									{/if}
 								</td>
 								<td class="px-6 py-4 text-center">
@@ -251,82 +215,6 @@
 			</table>
 		</div>
 	</div>
-
-	<!-- DISBURSEMENT MODAL -->
-	{#if showDisburseModal}
-		<div
-			class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
-		>
-			<div
-				class="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl"
-			>
-				<div class="border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-5">
-					<h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">Pencairan Dana CSR</h3>
-					<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Registrasi kuitansi dan eksekusi pembayaran</p>
-				</div>
-				<div class="space-y-4 p-5">
-					<div class="space-y-1.5">
-						<label class="block text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase"
-							>No Kuitansi / Bukti Pembayaran <span class="text-red-500">*</span></label
-						>
-						<input
-							type="text"
-							bind:value={receiptNumber}
-							class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-						/>
-					</div>
-
-					<div class="space-y-1.5">
-						<label class="block text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase"
-							>Jumlah Nominal Cair (Rp) <span class="text-red-500">*</span></label
-						>
-						<div class="relative">
-							<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-								<span class="text-sm font-semibold text-slate-500 dark:text-slate-400">Rp</span>
-							</div>
-							<input
-								type="text"
-								inputmode="numeric"
-								value={disbursementAmount}
-								oninput={(e) => {
-									const digits = e.currentTarget.value.replace(/\D/g, '');
-									disbursementAmount = digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '';
-								}}
-								placeholder="0"
-								class="w-full rounded-lg border border-slate-200 dark:border-slate-700 py-2 pr-3 pl-10 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500"
-							/>
-						</div>
-					</div>
-
-					<div class="space-y-1.5">
-						<label class="block text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase"
-							>Catatan Penyaluran</label
-						>
-						<textarea
-							rows="3"
-							placeholder="Masukkan catatan jika ada (opsional)..."
-							bind:value={disburseNotes}
-							class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-						></textarea>
-					</div>
-				</div>
-				<div class="flex justify-end gap-2.5 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4">
-					<button
-						onclick={() => (showDisburseModal = false)}
-						class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-					>
-						Batal
-					</button>
-					<button
-						onclick={executeDisbursment}
-						class="flex items-center gap-1 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white shadow-sm shadow-emerald-100 transition-colors hover:bg-emerald-700"
-					>
-						<CheckCircle size={16} /> Konfirmasi Cair
-					</button>
-				</div>
-			</div>
-		</div>
-	{/if}
 
 	<!-- DOKUMEN MODAL (BERKAS PERMOHONAN & BUKTI TRANSFER/KUITANSI) -->
 	{#if showDocPreview && activeRealization}

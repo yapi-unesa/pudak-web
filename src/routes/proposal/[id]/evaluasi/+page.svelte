@@ -96,11 +96,9 @@
 		proposalType === 'Sarana Prasarana' && effectiveActivity === 'Fasilitas Olahraga'
 	);
 	const isActivitySupport = $derived(
-		proposalType === 'Sarana Prasarana' && ['Mess', 'Konsumsi'].includes(effectiveActivity)
+		proposalType === 'Sarana Prasarana' && ['Mess', 'Konsumsi', 'Bus'].includes(effectiveActivity)
 	);
-	const usesSponsorshipEvaluationFields = $derived(
-		isSponsorship || (proposalType === 'Sarana Prasarana' && effectiveActivity === 'Bus')
-	);
+	const usesSponsorshipEvaluationFields = $derived(isSponsorship);
 	let budgetAccountCode = $state('');
 	let fieldOfficer = $state('');
 	let maximumProposalValue = $state('');
@@ -217,9 +215,30 @@
 		if (proposal && !stageInitialized) {
 			const addressParts = parseApplicantAddress(proposal.applicant_address || '');
 			currentStage = proposal.current_stage || 1;
-			selectedRegion = proposal.justification_region || selectedRegion;
-			selectedInstitution = proposal.justification_institution || selectedInstitution;
-			selectedActivity = proposal.justification_activity || defaultActivity;
+			if (proposal.justification_region && regionOptions.includes(proposal.justification_region)) {
+				selectedRegion = proposal.justification_region;
+			} else if (proposal.region && regionOptions.includes(proposal.region)) {
+				selectedRegion = proposal.region;
+			} else if (proposal.region && (proposal.region.toLowerCase().includes('luar') || !proposal.region.toLowerCase().includes('ring'))) {
+				selectedRegion = 'Luar Gresik';
+			} else {
+				selectedRegion = 'Ring I';
+			}
+
+			if (proposal.justification_institution && institutionOptions.includes(proposal.justification_institution)) {
+				selectedInstitution = proposal.justification_institution;
+			} else if (proposal.category) {
+				const found = institutionOptions.find(opt => opt.toLowerCase().includes(proposal.category.toLowerCase()) || proposal.category.toLowerCase().includes(opt.toLowerCase()));
+				selectedInstitution = found || 'Komunitas / Lembaga Lainnya';
+			} else {
+				selectedInstitution = 'Komunitas / Lembaga Lainnya';
+			}
+
+			if (proposal.justification_activity && activityOptions.includes(proposal.justification_activity)) {
+				selectedActivity = proposal.justification_activity;
+			} else {
+				selectedActivity = defaultActivity;
+			}
 			budgetAccountCode = proposal.budget_account_code || '';
 			fieldOfficer = proposal.field_officer || '';
 			maximumProposalValue = proposal.maximum_proposal_value
@@ -481,7 +500,7 @@
 						? [
 								new Paragraph({
 									children: [
-										new TextRun({ text: 'PERMINTAAN AKOMODASI / KONSUMSI', bold: true, size: 24 })
+										new TextRun({ text: effectiveActivity === 'Bus' ? 'PERMINTAAN BANTUAN KENDARAAN' : (effectiveActivity === 'Mess' ? 'PERMINTAAN MESS' : (effectiveActivity === 'Konsumsi' ? 'PERMINTAAN KONSUMSI' : 'PERMINTAAN AKOMODASI / KONSUMSI')), bold: true, size: 24 })
 									],
 									spacing: { after: 200 }
 								}),
@@ -496,14 +515,14 @@
 								wordParagraph(
 									`a. Jumlah tamu / peserta : ${guestCount || '-'}\nb. Nama Perusahaan / Instansi : ${proposal.institution_name || '-'}\nc. Lama Kunjungan : -`
 								),
-								wordParagraph(`\nII. Konsumsi`, true),
+								wordParagraph(effectiveActivity === 'Bus' ? `\nII. Rincian Kendaraan` : (effectiveActivity === 'Mess' ? `\nII. Rincian Mess` : `\nII. Konsumsi`), true),
 								new Table({
 									width: { size: 100, type: WidthType.PERCENTAGE },
 									borders: wordBorders(),
 									rows: [
 										new TableRow({
 											children: [
-												new TableCell({ children: [wordParagraph('Jenis Konsumsi')] }),
+												new TableCell({ children: [wordParagraph(effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis Konsumsi'))] }),
 												new TableCell({ children: [wordParagraph('Jumlah')] }),
 												new TableCell({ children: [wordParagraph('Waktu')] }),
 												new TableCell({ children: [wordParagraph('Keterangan')] })
@@ -856,8 +875,9 @@
 	}
 
 			function getActor(status) {
-		if (status.includes('3B')) return 'Doni Aru S';
-		if (status.includes('3C') || status.includes('Review Surat')) return 'Taufiq Fanani';
+		if (status.includes('Bapak Doni') || status.includes('3B')) return 'Doni Aru Sunggoro';
+		if (status.includes('Bapak Taufiq') || status.includes('3C')) return 'Taufiq Fannani';
+		if (status.includes('Bapak Ari') || status.includes('Review Surat')) return 'Ari Primantara';
 		return 'Maftuh Suadi';
 	}
 
@@ -866,13 +886,17 @@
 		let prevStage = Number(currentStage);
 
 		if (proposalType === 'Sarana Prasarana') {
-			if (prevStage === 4) prevStage = 3.6;
+			if (prevStage === 6) prevStage = 5;
+			else if (prevStage === 5) prevStage = 4;
+			else if (prevStage === 4) prevStage = 3.6;
 			else if (prevStage === 3.6) prevStage = 3.3;
 			else if (prevStage === 3.3) prevStage = 3;
 			else if (prevStage === 3) prevStage = 2;
 			else prevStage = Math.max(1, prevStage - 1);
 		} else {
-			if (prevStage === 4) prevStage = 3.6;
+			if (prevStage === 6) prevStage = 5;
+			else if (prevStage === 5) prevStage = 4;
+			else if (prevStage === 4) prevStage = 3.6;
 			else if (prevStage === 3.6) prevStage = 3.5;
 			else if (prevStage === 3.5) prevStage = 3;
 			else if (prevStage === 3) prevStage = 1; // Skipped stage 2
@@ -882,10 +906,13 @@
 		currentStage = prevStage;
 
 		let flowStatus = 'Evaluasi';
-		if (prevStage === 3) flowStatus = 'Realisasi';
-		if (prevStage === 3.3 || prevStage === 3.5) flowStatus = 'Persetujuan 3B';
-		if (prevStage === 3.6) flowStatus = 'Persetujuan 3C';
 		if (prevStage === 1) flowStatus = 'Baru';
+		else if (prevStage === 2) flowStatus = 'Evaluasi';
+		else if (prevStage === 3) flowStatus = 'Realisasi';
+		else if (prevStage === 3.3 || prevStage === 3.5) flowStatus = 'Persetujuan Bapak Doni';
+		else if (prevStage === 3.6) flowStatus = 'Persetujuan Bapak Taufiq';
+		else if (prevStage === 4) flowStatus = 'Persetujuan Bapak Ari';
+		else if (prevStage === 5) flowStatus = 'Upload Dokumen';
 
 		dbActions.updateProposal(proposalId, {
 			current_stage: prevStage,
@@ -894,7 +921,7 @@
 		dbActions.addProposalHistory(proposalId, flowStatus, getActor(flowStatus));
 	}
 
-function executeNext() {
+	function executeNext() {
 		if (!proposal) return;
 		const stageNum = Number(currentStage);
 		if (stageNum >= 3 && stageNum < 5) saveStageThreeDocument();
@@ -909,15 +936,17 @@ function executeNext() {
 		if (stageNum === 5) {
 			dbActions.updateProposal(proposalId, {
 				current_stage: 6,
-				flow_status: 'Selesai',
-				transaction_date: transactionDate
+				flow_status: 'Selesai (Realisasi)',
+				status: 'Selesai',
+				recommendation_status: 'Disetujui',
+				transaction_date: transactionDate || new Date().toISOString().split('T')[0]
 			});
-			dbActions.addProposalHistory(proposalId, 'Selesai', getActor('Selesai'));
-			goto(`/realisasi`);
+			dbActions.addProposalHistory(proposalId, 'Selesai (Realisasi)', getActor('Selesai'));
+			goto('/realisasi');
 			return;
 		}
 
-				if (stageNum === 1 && isSponsorship) {
+		if (stageNum === 1 && isSponsorship) {
 			const nextStage = 3;
 			currentStage = nextStage;
 			dbActions.updateProposal(proposalId, {
@@ -928,21 +957,39 @@ function executeNext() {
 			return;
 		}
 
-if (proposalType === 'Sarana Prasarana') {
+		if (proposalType === 'Sarana Prasarana') {
+			if (stageNum === 1) {
+				currentStage = 2;
+				dbActions.updateProposal(proposalId, { current_stage: 2, flow_status: 'Evaluasi' });
+				dbActions.addProposalHistory(proposalId, 'Evaluasi', getActor('Evaluasi'));
+				return;
+			}
+			if (stageNum === 2) {
+				currentStage = 3;
+				dbActions.updateProposal(proposalId, { current_stage: 3, flow_status: 'Realisasi' });
+				dbActions.addProposalHistory(proposalId, 'Realisasi', getActor('Realisasi'));
+				return;
+			}
 			if (stageNum === 3) {
 				currentStage = 3.3;
-				dbActions.updateProposal(proposalId, { current_stage: 3.3, flow_status: 'Persetujuan 3B' });
-				dbActions.addProposalHistory(proposalId, 'Persetujuan 3B', getActor('Persetujuan 3B'));
+				dbActions.updateProposal(proposalId, { current_stage: 3.3, flow_status: 'Persetujuan Bapak Doni' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Doni', getActor('Persetujuan Bapak Doni'));
 				return;
 			}
 			if (stageNum === 3.3 || stageNum === 3.5) {
 				currentStage = 3.6;
-				dbActions.updateProposal(proposalId, { current_stage: 3.6, flow_status: 'Persetujuan 3C' });
-				dbActions.addProposalHistory(proposalId, 'Persetujuan 3C', getActor('Persetujuan 3C'));
+				dbActions.updateProposal(proposalId, { current_stage: 3.6, flow_status: 'Persetujuan Bapak Taufiq' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Taufiq', getActor('Persetujuan Bapak Taufiq'));
+				return;
+			}
+			if (stageNum === 3.6) {
+				currentStage = 4;
+				dbActions.updateProposal(proposalId, { current_stage: 4, flow_status: 'Persetujuan Bapak Ari' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Ari', getActor('Persetujuan Bapak Ari'));
 				return;
 			}
 			if (stageNum < 4) {
-				const nextStage = stageNum === 3.6 ? 4 : stageNum + 1;
+				const nextStage = stageNum + 1;
 				currentStage = nextStage;
 				dbActions.updateProposal(proposalId, {
 					current_stage: nextStage,
@@ -953,20 +1000,32 @@ if (proposalType === 'Sarana Prasarana') {
 			}
 		} else {
 			// Bantuan Dana / Sponsorship
+			if (stageNum === 1) {
+				currentStage = 3;
+				dbActions.updateProposal(proposalId, { current_stage: 3, flow_status: 'Realisasi' });
+				dbActions.addProposalHistory(proposalId, 'Realisasi', getActor('Realisasi'));
+				return;
+			}
 			if (stageNum === 3) {
 				currentStage = 3.5;
-				dbActions.updateProposal(proposalId, { current_stage: 3.5, flow_status: 'Persetujuan 3B' });
-				dbActions.addProposalHistory(proposalId, 'Persetujuan 3B', getActor('Persetujuan 3B'));
+				dbActions.updateProposal(proposalId, { current_stage: 3.5, flow_status: 'Persetujuan Bapak Doni' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Doni', getActor('Persetujuan Bapak Doni'));
 				return;
 			}
 			if (stageNum === 3.5) {
 				currentStage = 3.6;
-				dbActions.updateProposal(proposalId, { current_stage: 3.6, flow_status: 'Persetujuan 3C' });
-				dbActions.addProposalHistory(proposalId, 'Persetujuan 3C', getActor('Persetujuan 3C'));
+				dbActions.updateProposal(proposalId, { current_stage: 3.6, flow_status: 'Persetujuan Bapak Taufiq' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Taufiq', getActor('Persetujuan Bapak Taufiq'));
+				return;
+			}
+			if (stageNum === 3.6) {
+				currentStage = 4;
+				dbActions.updateProposal(proposalId, { current_stage: 4, flow_status: 'Persetujuan Bapak Ari' });
+				dbActions.addProposalHistory(proposalId, 'Persetujuan Bapak Ari', getActor('Persetujuan Bapak Ari'));
 				return;
 			}
 			if (stageNum < 4) {
-				const nextStage = stageNum === 3.6 ? 4 : stageNum + 1;
+				const nextStage = stageNum + 1;
 				currentStage = nextStage;
 				dbActions.updateProposal(proposalId, {
 					current_stage: nextStage,
@@ -1103,58 +1162,94 @@ if (proposalType === 'Sarana Prasarana') {
 			</div>
 			<div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
 				<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100">A. Wilayah</h3>
+					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between">
+						<span>A. Wilayah</span>
+						{#if selectedRegion}
+							<span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">{selectedRegion}</span>
+						{/if}
+					</h3>
 					<div class="space-y-2">
 						{#each regionOptions as option}
 							<label
-								class="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm hover:border-blue-300"
+								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {selectedRegion === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<input
-									type="radio"
-									name="justification-region"
-									value={option}
-									bind:group={selectedRegion}
-									class="accent-blue-600"
-								/>
-								{option}
+								<div class="flex items-center gap-2.5">
+									<input
+										type="radio"
+										name="justification-region"
+										value={option}
+										bind:group={selectedRegion}
+										class="accent-blue-600 h-4 w-4"
+									/>
+									<span>{option}</span>
+								</div>
+								{#if selectedRegion === option}
+									<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+										<Check size={13} strokeWidth={3} />
+									</span>
+								{/if}
 							</label>
 						{/each}
 					</div>
 				</div>
 				<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100">B. Instansi / Lembaga</h3>
+					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between">
+						<span>B. Instansi / Lembaga</span>
+						{#if selectedInstitution}
+							<span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full truncate max-w-[150px]">{selectedInstitution}</span>
+						{/if}
+					</h3>
 					<div class="space-y-2">
 						{#each institutionOptions as option}
 							<label
-								class="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm hover:border-blue-300"
+								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {selectedInstitution === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<input
-									type="radio"
-									name="justification-institution"
-									value={option}
-									bind:group={selectedInstitution}
-									class="accent-blue-600"
-								/>
-								{option}
+								<div class="flex items-center gap-2.5">
+									<input
+										type="radio"
+										name="justification-institution"
+										value={option}
+										bind:group={selectedInstitution}
+										class="accent-blue-600 h-4 w-4"
+									/>
+									<span>{option}</span>
+								</div>
+								{#if selectedInstitution === option}
+									<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+										<Check size={13} strokeWidth={3} />
+									</span>
+								{/if}
 							</label>
 						{/each}
 					</div>
 				</div>
 				<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100">C. Jenis Kegiatan</h3>
+					<h3 class="mb-3 font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between">
+						<span>C. Jenis Kegiatan</span>
+						{#if effectiveActivity}
+							<span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">{effectiveActivity}</span>
+						{/if}
+					</h3>
 					<div class="space-y-2">
 						{#each activityOptions as option}
 							<label
-								class="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm hover:border-blue-300"
+								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {effectiveActivity === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<input
-									type="radio"
-									name="justification-activity"
-									value={option}
-									bind:group={selectedActivity}
-									class="accent-blue-600"
-								/>
-								{option}
+								<div class="flex items-center gap-2.5">
+									<input
+										type="radio"
+										name="justification-activity"
+										value={option}
+										bind:group={selectedActivity}
+										class="accent-blue-600 h-4 w-4"
+									/>
+									<span>{option}</span>
+								</div>
+								{#if effectiveActivity === option}
+									<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+										<Check size={13} strokeWidth={3} />
+									</span>
+								{/if}
 							</label>
 						{/each}
 					</div>
@@ -1441,13 +1536,22 @@ if (proposalType === 'Sarana Prasarana') {
 						</div>
 						<div class="space-y-2">
 							<label for="activity-date" class="block text-sm font-semibold text-slate-700 dark:text-slate-300"
-								>Tanggal Kegiatan</label
+								>Tanggal Kegiatan (Kalender)</label
 							>
 							<input
 								id="activity-date"
-								type="text"
-								placeholder="Contoh: 24/09/2026 atau 12, 14, 15 Okt 2026"
+								type="date"
 								bind:value={activityDate}
+								onchange={(e) => {
+									const val = e.currentTarget.value;
+									if (val) {
+										const d = new Date(val);
+										if (!isNaN(d.getTime())) {
+											const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+											activityDay = days[d.getDay()];
+										}
+									}
+								}}
 								class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 							/>
 						</div>
@@ -1504,7 +1608,9 @@ if (proposalType === 'Sarana Prasarana') {
 					{#if isActivitySupport}
 						<div class="space-y-3 md:col-span-2">
 							<div class="flex items-center justify-between">
-								<p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Jenis Bantuan</p>
+								<p class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+									{effectiveActivity === 'Bus' ? 'Jenis Bantuan (Kendaraan / Bus)' : (effectiveActivity === 'Mess' ? 'Jenis Bantuan (Mess / Wisma)' : (effectiveActivity === 'Konsumsi' ? 'Jenis Bantuan (Konsumsi)' : 'Jenis Bantuan'))}
+								</p>
 								<button
 									type="button"
 									onclick={addAssistanceItem}
@@ -1516,8 +1622,8 @@ if (proposalType === 'Sarana Prasarana') {
 								<div
 									class="grid grid-cols-[1fr_120px_1fr_48px] gap-3 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
 								>
-									<span>Jenis Konsumsi</span>
-									<span>Jumlah (PCS)</span>
+									<span>{effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess / Kamar' : 'Jenis Konsumsi')}</span>
+									<span>{effectiveActivity === 'Bus' ? 'Jumlah (Unit)' : (effectiveActivity === 'Mess' ? 'Jumlah (Kamar / Hari)' : 'Jumlah (PCS)')}</span>
 									<span>Keterangan</span>
 									<span></span>
 								</div>
@@ -1526,10 +1632,10 @@ if (proposalType === 'Sarana Prasarana') {
 										class="grid grid-cols-[1fr_120px_1fr_48px] items-center gap-3 border-t border-slate-200 dark:border-slate-700 px-4 py-3"
 									>
 										<input
-											aria-label="Jenis konsumsi"
+											aria-label={effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis konsumsi')}
 											type="text"
 											bind:value={item.type}
-											placeholder="Contoh: Nasi kotak"
+											placeholder={effectiveActivity === 'Bus' ? 'Contoh: Bus Besar / Medium Bus / Elf' : (effectiveActivity === 'Mess' ? 'Contoh: Kamar VIP / Standar / Mess 1' : 'Contoh: Nasi kotak')}
 											class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 										/>
 										<input
@@ -1544,7 +1650,7 @@ if (proposalType === 'Sarana Prasarana') {
 											aria-label="Keterangan"
 											type="text"
 											bind:value={item.notes}
-											placeholder="Contoh: ....."
+											placeholder={effectiveActivity === 'Bus' ? 'Contoh: Rute Gresik - Surabaya PP' : (effectiveActivity === 'Mess' ? 'Contoh: 3 hari / 2 malam' : 'Contoh: Siang & Malam')}
 											class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 										/>
 										<button
@@ -1638,7 +1744,7 @@ if (proposalType === 'Sarana Prasarana') {
 							Jenis: <strong>{proposalType}</strong> | Aktivitas:
 							<strong>{effectiveActivity}</strong>
 							| Format:
-							<strong>{isActivitySupport ? 'Akomodasi/Konsumsi' : 'Bantuan/Sponsorship'}</strong>
+							<strong>{effectiveActivity === 'Bus' ? 'Permintaan Bantuan Kendaraan' : (effectiveActivity === 'Mess' ? 'Permintaan Mess' : (effectiveActivity === 'Konsumsi' ? 'Permintaan Konsumsi' : (isActivitySupport ? 'Akomodasi/Konsumsi' : 'Bantuan/Sponsorship')))}</strong>
 						</p>
 					</div>
 					<div class="flex gap-2">
@@ -1666,7 +1772,7 @@ if (proposalType === 'Sarana Prasarana') {
 								/>
 							</div>
 							<div class="flex-1 px-4">
-								<p class="font-bold">PERMINTAAN AKOMODASI / KONSUMSI</p>
+								<p class="font-bold">{effectiveActivity === 'Bus' ? 'PERMINTAAN BANTUAN KENDARAAN' : (effectiveActivity === 'Mess' ? 'PERMINTAAN MESS' : (effectiveActivity === 'Konsumsi' ? 'PERMINTAAN KONSUMSI' : 'PERMINTAAN AKOMODASI / KONSUMSI'))}</p>
 								<table class="mt-1 w-full text-[11px]">
 									<tbody>
 										<tr
@@ -1702,7 +1808,62 @@ if (proposalType === 'Sarana Prasarana') {
 								berikut:
 							</p>
 
-							<div class="mt-2">
+							{#if effectiveActivity === 'Bus'}
+								<div class="mt-2">
+									<p class="font-bold">I. Kendaraan / Bus</p>
+									<table class="ml-4 w-full">
+										<tbody>
+											<tr>
+												<td class="w-6">a.</td><td class="w-48">Jumlah Penumpang / Peserta</td><td class="w-2">:</td>
+												<td><input type="text" class="document-manual w-full" value={guestCount} /></td>
+											</tr>
+											<tr>
+												<td>b.</td><td>Nama Pemohon / Instansi</td><td>:</td>
+												<td>{proposal?.institution_name || '-'}</td>
+											</tr>
+											<tr>
+												<td>c.</td><td>Rute / Lokasi Tujuan</td><td>:</td>
+												<td><input type="text" class="document-manual w-full" value={activityLocation || ''} /></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+
+								<div class="mt-3">
+									<p class="font-bold">II. Rincian Kendaraan</p>
+									<table class="mt-1 w-full border-collapse border border-black text-center">
+										<thead>
+											<tr>
+												<th class="border border-black py-1 font-normal">Jenis Kendaraan</th>
+												<th class="border border-black py-1 font-normal">Jumlah Unit</th>
+												<th class="border border-black py-1 font-normal">Waktu / Jadwal</th>
+												<th class="border border-black py-1 font-normal">Keterangan</th>
+											</tr>
+										</thead>
+										<tbody>
+											{#each assistanceItems as item}
+												{#if String(item.type || '').trim() || String(item.quantity || '').trim()}
+													<tr>
+														<td class="border border-black px-2 py-1">{item.type}</td>
+														<td class="border border-black px-2 py-1">{item.quantity}</td>
+														<td class="border border-black px-2 py-1"><input type="text" class="document-manual w-full text-center" value={activityTime} /></td>
+														<td class="border border-black px-2 py-1"><input type="text" bind:value={item.notes} class="document-manual w-full" /></td>
+													</tr>
+												{/if}
+											{/each}
+											{#if !assistanceItems.some((item) => String(item.type || '').trim() || String(item.quantity || '').trim())}
+												<tr>
+													<td class="border border-black px-2 py-1">Bus Operasional</td>
+													<td class="border border-black px-2 py-1">1 Unit</td>
+													<td class="border border-black px-2 py-1">{activityTime || '-'}</td>
+													<td class="border border-black px-2 py-1">-</td>
+												</tr>
+											{/if}
+										</tbody>
+									</table>
+								</div>
+							{:else}
+								<div class="mt-2">
 								<p class="font-bold">I. Wisma / Mess.</p>
 								<table class="ml-4 w-full">
 									<tbody>
@@ -1728,13 +1889,13 @@ if (proposalType === 'Sarana Prasarana') {
 							</div>
 
 							<div class="mt-3">
-								<p class="font-bold">II. Konsumsi</p>
+								<p class="font-bold">{effectiveActivity === 'Mess' ? 'II. Rincian Mess' : 'II. Konsumsi'}</p>
 								<table class="mt-1 w-full border-collapse border border-black text-center">
 									<thead>
 										<tr>
-											<th class="border border-black py-1 font-normal">Jenis Konsumsi</th>
+											<th class="border border-black py-1 font-normal">{effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis Konsumsi'}</th>
 											<th class="border border-black py-1 font-normal">Jumlah</th>
-											<th class="border border-black py-1 font-normal">Waktu</th>
+											<th class="border border-black py-1 font-normal">{effectiveActivity === 'Mess' ? 'Waktu / Durasi' : 'Waktu'}</th>
 											<th class="border border-black py-1 font-normal">Keterangan</th>
 										</tr>
 									</thead>
@@ -1794,6 +1955,8 @@ if (proposalType === 'Sarana Prasarana') {
 									</tbody>
 								</table>
 							</div>
+
+														{/if}
 
 							<div class="mt-3">
 								<p class="font-bold">III. Kegiatan :</p>
@@ -2411,31 +2574,23 @@ if (proposalType === 'Sarana Prasarana') {
 				>
 			{:else if currentStage < 5}
 				<div class="flex flex-wrap items-center gap-3">
-					{#if currentStage < 3.6}
+					<button
+						onclick={triggerUndo}
+						class="rounded-lg border border-orange-200 bg-orange-50 px-6 py-3 text-base font-semibold text-orange-600 hover:bg-orange-100"
+						>Batal Approve</button
+					>
+					{#if currentStage <= 3}
 						<button
-							onclick={triggerUndo}
-							class="rounded-lg border border-orange-200 bg-orange-50 px-6 py-3 text-base font-semibold text-orange-600 hover:bg-orange-100"
-							>Batal Approve</button
-						>
-						{#if currentStage <= 3}
-							<button
-								onclick={saveDraft}
-								class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-6 py-3 text-base font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
-								>Simpan Draft</button
-							>
-						{/if}
-						<button
-							onclick={triggerApprove}
-							class="rounded-lg bg-blue-700 px-6 py-3 text-base font-semibold text-white hover:bg-blue-800"
-							>Approve</button
-						>
-					{:else}
-						<button
-							onclick={executeNext}
-							class="rounded-lg bg-blue-700 px-6 py-3 text-base font-semibold text-white hover:bg-blue-800"
-							>Selanjutnya</button
+							onclick={saveDraft}
+							class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-6 py-3 text-base font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+							>Simpan Draft</button
 						>
 					{/if}
+					<button
+						onclick={triggerApprove}
+						class="rounded-lg bg-blue-700 px-6 py-3 text-base font-semibold text-white hover:bg-blue-800"
+						>{currentStage === 4 ? 'Approve & Lanjut Upload Dokumen' : 'Approve'}</button
+					>
 				</div>
 
 			{:else if currentStage === 5}
