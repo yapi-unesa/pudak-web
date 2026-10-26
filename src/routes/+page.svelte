@@ -217,11 +217,7 @@
 				badgeClass = 'border-emerald-200 bg-emerald-50 text-emerald-600';
 			}
 			
-			// Specific status for Juni on fallback Sem 1
-			if (activeSemester === 1 && i === 5 && monthRealizations.length === 0 && monthInisiasi.length === 0) {
-				status = 'On Track';
-				badgeClass = 'border-emerald-200 bg-emerald-50 text-emerald-600';
-			}
+
 
 			const realNow = new Date();
 			const isCurrentMonth = i === realNow.getMonth() && currentYear === realNow.getFullYear();

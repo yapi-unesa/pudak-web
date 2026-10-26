@@ -157,7 +157,7 @@ export const db = $state({
 	}
 });
 
-const DATA_CLEAN_VERSION = 'pudak_clean_2026_10_26_v2';
+const DATA_CLEAN_VERSION = 'pudak_clean_2026_10_26_v3';
 if (browser) {
 	if (localStorage.getItem('pudak_data_clean_flag') !== DATA_CLEAN_VERSION) {
 		localStorage.removeItem('pudak_proposals');
@@ -168,6 +168,7 @@ if (browser) {
 		localStorage.removeItem('pudak_community_institutions');
 		localStorage.removeItem('pudak_inisiasi');
 		localStorage.removeItem('pudak_internal_events');
+		localStorage.removeItem('pudak_budgets');
 		localStorage.setItem('pudak_data_clean_flag', DATA_CLEAN_VERSION);
 	}
 }
