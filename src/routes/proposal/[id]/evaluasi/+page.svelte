@@ -1,4 +1,4 @@
-﻿<script>
+<script>
 	import { page } from '$app/stores';
 	import { db, dbActions } from '$lib/db.svelte.js';
 	import { goto } from '$app/navigation';
@@ -547,7 +547,7 @@
 												new TableCell({
 													children: [
 														wordParagraph(
-															`Peminta\nBag. Komunitas & Lembaga\n\n\n\nTaufiq Fannani\nT 892`
+															`Peminta\nBag. Komunitas & Lembaga\n\n\n\nTaufiq Fannani\n2074892`
 														)
 													]
 												}),
@@ -691,7 +691,7 @@
 												new TableCell({
 													children: [
 														wordParagraph(
-															`Tanggal :\nDiperiksa Oleh\n\n\n\n\nTaufiq Fannani\nAVP Komunitas Lembaga`
+															`Tanggal :\nDiperiksa Oleh\n\n\n\n\nTaufiq Fannani\nAVP Komunitas Lembaga\n2074892`
 														)
 													]
 												})
@@ -1859,21 +1859,21 @@ if (proposalType === 'Sarana Prasarana') {
 								<div>
 									<p>Peminta</p>
 									<p>Bag. Komunitas & Lembaga</p>
-									<div class="relative mt-2 h-16 w-full">
+									<div class="signature-space relative flex h-20 w-full items-center justify-center">
 										{#if currentStage >= 3.6}
 											<img
 												src="/ttd-doni-taufiq.png"
 												alt="TTD Taufiq"
-												class="absolute -bottom-6 left-1/2 z-0 h-24 w-auto -translate-x-1/2 object-contain"
+												class="absolute left-1/2 top-1/2 z-0 h-20 w-auto -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none"
 											/>
 										{/if}
 									</div>
-									<div class="relative mt-6 inline-block text-center">
+									<div class="relative inline-block text-center">
 										<p class="relative z-10 font-bold underline underline-offset-2">
 											Taufiq Fannani
 										</p>
 										<div class="relative inline-block">
-											<p>T 892</p>
+											<p>2074892</p>
 											{#if currentStage >= 3.3}
 												<img
 													src="/paraf-doni.png"
@@ -2085,32 +2085,33 @@ if (proposalType === 'Sarana Prasarana') {
 							<div class="flex flex-col border-r-2 border-black p-2">
 								<p class="mb-1">Tanggal :</p>
 								<p class="font-semibold">Dievaluasi Oleh</p>
-								<div class="relative mt-2 h-16 w-full">
+								<div class="relative flex h-20 w-full items-center justify-start">
 									{#if currentStage >= 3.5}
 										<img
 											src="/ttd-doni-taufiq.png"
 											alt="TTD Doni Aru"
-											class="absolute -bottom-6 left-0 z-0 h-24 w-auto object-contain"
+											class="absolute left-0 top-1/2 z-0 h-20 w-auto -translate-y-1/2 object-contain pointer-events-none"
 										/>
 									{/if}
 								</div>
-								<p class="relative z-10 mt-6 font-bold">Doni Aru Sunggoro</p>
+								<p class="relative z-10 mt-1 font-bold">Doni Aru Sunggoro</p>
 								<p class="relative z-10 text-[10px]">Associate Officer Hubungan Komunitas</p>
 							</div>
 							<div class="flex flex-col p-2">
 								<p class="mb-1">Tanggal :</p>
 								<p class="font-semibold">Diperiksa Oleh</p>
-								<div class="relative mt-2 h-16 w-full">
+								<div class="relative flex h-20 w-full items-center justify-start">
 									{#if currentStage >= 3.6}
 										<img
 											src="/ttd-doni-taufiq.png"
 											alt="TTD Taufiq Fannani"
-											class="absolute -bottom-6 left-0 z-0 h-24 w-auto object-contain"
+											class="absolute left-0 top-1/2 z-0 h-20 w-auto -translate-y-1/2 object-contain pointer-events-none"
 										/>
 									{/if}
 								</div>
-								<p class="relative z-10 mt-6 font-bold">Taufiq Fannani</p>
+								<p class="relative z-10 mt-1 font-bold">Taufiq Fannani</p>
 								<p class="relative z-10 text-[10px]">AVP Komunitas Lembaga</p>
+								<p class="relative z-10 text-[10px]">2074892</p>
 							</div>
 						</div>
 					{/if}

@@ -523,8 +523,9 @@
 								</div>
 								<div>
 									<p class="text-slate-500">Penyalur Dana CSR PT Petrokimia Gresik</p>
-									<p class="mt-14 font-bold underline text-slate-800">Haidar Ali Yafi</p>
-									<p class="text-[11px] text-slate-500">Staff Bagian Komunitas & Lembaga</p>
+									<p class="mt-14 font-bold underline text-slate-800">Taufiq Fannani</p>
+									<p class="text-[11px] text-slate-500">AVP Komunitas & Lembaga</p>
+									<p class="text-[11px] text-slate-500">2074892</p>
 								</div>
 							</div>
 						</div>
