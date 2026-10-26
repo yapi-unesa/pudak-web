@@ -17,6 +17,10 @@
 	} from 'docx';
 	import {
 		ArrowLeft,
+		Calendar,
+		ChevronLeft,
+		ChevronRight,
+		X,
 		Check,
 		CheckCircle,
 		CheckSquare,
@@ -106,6 +110,152 @@
 	let approvedValue = $state('');
 	let evaluatorNotes = $state('');
 	let activityDate = $state('');
+	// Interactive Multi-Date & Range Picker State for Tanggal Kegiatan
+	let showDatePickerModal = $state(false);
+	let pickerMode = $state('multiple'); // 'multiple' | 'range' | 'single'
+	let pickerMonth = $state(new Date().getMonth());
+	let pickerYear = $state(new Date().getFullYear());
+	let selectedDates = $state([]); // array of 'YYYY-MM-DD'
+	let rangeStart = $state(null); // 'YYYY-MM-DD'
+	let rangeEnd = $state(null); // 'YYYY-MM-DD'
+
+	const ID_MONTH_NAMES = [
+		'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+		'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+	];
+	const ID_MONTH_SHORT = [
+		'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+		'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+	];
+	const ID_DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+	function prevPickerMonth() {
+		if (pickerMonth === 0) {
+			pickerMonth = 11;
+			pickerYear -= 1;
+		} else {
+			pickerMonth -= 1;
+		}
+	}
+
+	function nextPickerMonth() {
+		if (pickerMonth === 11) {
+			pickerMonth = 0;
+			pickerYear += 1;
+		} else {
+			pickerMonth += 1;
+		}
+	}
+
+	function handleDateCellClick(dateStr) {
+		if (pickerMode === 'single') {
+			selectedDates = [dateStr];
+			rangeStart = null;
+			rangeEnd = null;
+			applyFormattedDates();
+		} else if (pickerMode === 'multiple') {
+			if (selectedDates.includes(dateStr)) {
+				selectedDates = selectedDates.filter(d => d !== dateStr);
+			} else {
+				selectedDates = [...selectedDates, dateStr].sort();
+			}
+			applyFormattedDates();
+		} else if (pickerMode === 'range') {
+			if (!rangeStart || (rangeStart && rangeEnd)) {
+				rangeStart = dateStr;
+				rangeEnd = null;
+				applyFormattedDates();
+			} else if (rangeStart && !rangeEnd) {
+				if (new Date(dateStr) < new Date(rangeStart)) {
+					rangeEnd = rangeStart;
+					rangeStart = dateStr;
+				} else {
+					rangeEnd = dateStr;
+				}
+				applyFormattedDates();
+			}
+		}
+	}
+
+	function applyFormattedDates() {
+		if (pickerMode === 'single') {
+			if (selectedDates.length === 1) {
+				const d = new Date(selectedDates[0] + 'T00:00:00');
+				activityDate = `${d.getDate()} ${ID_MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+				activityDay = ID_DAY_NAMES[d.getDay()];
+			}
+		} else if (pickerMode === 'multiple') {
+			if (selectedDates.length === 0) {
+				activityDate = '';
+				return;
+			}
+			const sorted = [...selectedDates].sort((a,b) => new Date(a) - new Date(b));
+			const datesObj = sorted.map(s => new Date(s + 'T00:00:00'));
+			
+			const dayNames = [...new Set(datesObj.map(d => ID_DAY_NAMES[d.getDay()]))].join(', ');
+			activityDay = dayNames;
+
+			const firstD = datesObj[0];
+			const allSameMonthYear = datesObj.every(d => d.getMonth() === firstD.getMonth() && d.getFullYear() === firstD.getFullYear());
+			
+			if (allSameMonthYear) {
+				const daysList = datesObj.map(d => d.getDate()).join(', ');
+				activityDate = `${daysList} ${ID_MONTH_SHORT[firstD.getMonth()]} ${firstD.getFullYear()}`;
+			} else {
+				activityDate = datesObj.map(d => `${d.getDate()} ${ID_MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`).join(', ');
+			}
+		} else if (pickerMode === 'range') {
+			if (!rangeStart) return;
+			const startD = new Date(rangeStart + 'T00:00:00');
+			if (!rangeEnd || rangeStart === rangeEnd) {
+				activityDate = `${startD.getDate()} ${ID_MONTH_SHORT[startD.getMonth()]} ${startD.getFullYear()}`;
+				activityDay = ID_DAY_NAMES[startD.getDay()];
+			} else {
+				const endD = new Date(rangeEnd + 'T00:00:00');
+				activityDay = `${ID_DAY_NAMES[startD.getDay()]} - ${ID_DAY_NAMES[endD.getDay()]}`;
+				if (startD.getMonth() === endD.getMonth() && startD.getFullYear() === endD.getFullYear()) {
+					activityDate = `${startD.getDate()} - ${endD.getDate()} ${ID_MONTH_SHORT[startD.getMonth()]} ${startD.getFullYear()}`;
+				} else if (startD.getFullYear() === endD.getFullYear()) {
+					activityDate = `${startD.getDate()} ${ID_MONTH_SHORT[startD.getMonth()]} - ${endD.getDate()} ${ID_MONTH_SHORT[endD.getMonth()]} ${startD.getFullYear()}`;
+				} else {
+					activityDate = `${startD.getDate()} ${ID_MONTH_SHORT[startD.getMonth()]} ${startD.getFullYear()} - ${endD.getDate()} ${ID_MONTH_SHORT[endD.getMonth()]} ${endD.getFullYear()}`;
+				}
+			}
+		}
+	}
+
+	const pickerCells = $derived.by(() => {
+		const year = pickerYear;
+		const month = pickerMonth;
+		const firstDay = new Date(year, month, 1).getDay(); // 0 is Sun
+		const daysInMonth = new Date(year, month + 1, 0).getDate();
+		const daysInPrev = new Date(year, month, 0).getDate();
+		
+		const offset = firstDay === 0 ? 6 : firstDay - 1; // Mon is 0
+		const cells = [];
+		
+		for (let i = offset - 1; i >= 0; i--) {
+			const d = daysInPrev - i;
+			const prevM = month === 0 ? 11 : month - 1;
+			const prevY = month === 0 ? year - 1 : year;
+			const str = `${prevY}-${String(prevM + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+			cells.push({ day: d, isCurrentMonth: false, dateStr: str });
+		}
+		
+		for (let i = 1; i <= daysInMonth; i++) {
+			const str = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+			cells.push({ day: i, isCurrentMonth: true, dateStr: str });
+		}
+		
+		const remaining = (7 - (cells.length % 7)) % 7;
+		for (let i = 1; i <= remaining; i++) {
+			const nextM = month === 11 ? 0 : month + 1;
+			const nextY = month === 11 ? year + 1 : year;
+			const str = `${nextY}-${String(nextM + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+			cells.push({ day: i, isCurrentMonth: false, dateStr: str });
+		}
+		return cells;
+	});
 	let activityTime = $state('');
 	let activityEventName = $state('');
 	let activityLocation = $state('');
@@ -1558,26 +1708,153 @@
 								class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 							/>
 						</div>
-						<div class="space-y-2">
-							<label for="activity-date" class="block text-sm font-semibold text-slate-700 dark:text-slate-300"
-								>Tanggal Kegiatan (Kalender)</label
-							>
-							<input
-								id="activity-date"
-								type="date"
-								bind:value={activityDate}
-								onchange={(e) => {
-									const val = e.currentTarget.value;
-									if (val) {
-										const d = new Date(val);
-										if (!isNaN(d.getTime())) {
-											const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-											activityDay = days[d.getDay()];
-										}
-									}
-								}}
-								class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-							/>
+						<div class="space-y-2 relative">
+							<div class="flex items-center justify-between">
+								<label for="activity-date" class="block text-sm font-semibold text-slate-700 dark:text-slate-300"
+									>Tanggal Kegiatan</label
+								>
+								<button
+									type="button"
+									onclick={() => (showDatePickerModal = !showDatePickerModal)}
+									class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+								>
+									<Calendar size={13} />
+									<span>{showDatePickerModal ? 'Tutup Kalender' : 'Buka Kalender Pemilih'}</span>
+								</button>
+							</div>
+
+							<div class="relative">
+								<input
+									id="activity-date"
+									type="text"
+									placeholder="Pilih dari kalender atau ketik manual (cth: 12, 16, 18 Des 2026 atau 12 - 14 Des 2026)"
+									bind:value={activityDate}
+									class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-4 pr-11 py-3 text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+								/>
+								<button
+									type="button"
+									onclick={() => (showDatePickerModal = !showDatePickerModal)}
+									class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-blue-600 transition-colors"
+									title="Buka Kalender Interaktif"
+								>
+									<Calendar size={18} />
+								</button>
+							</div>
+
+							<!-- Pop-up Kalender Pemilih Tanggal (Multi & Range) -->
+							{#if showDatePickerModal}
+								<div class="absolute z-50 left-0 right-0 mt-2 sm:right-auto sm:w-[360px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+									<!-- Mode Selector Tabs -->
+									<div class="flex rounded-lg bg-slate-100 dark:bg-slate-900 p-1 text-xs font-bold mb-3 border border-slate-200 dark:border-slate-700">
+										<button
+											type="button"
+											onclick={() => { pickerMode = 'multiple'; }}
+											class="flex-1 py-1.5 rounded-md text-center transition-all {pickerMode === 'multiple' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}"
+										>
+											Beberapa Tanggal
+										</button>
+										<button
+											type="button"
+											onclick={() => { pickerMode = 'range'; }}
+											class="flex-1 py-1.5 rounded-md text-center transition-all {pickerMode === 'range' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}"
+										>
+											Rentang Hari
+										</button>
+										<button
+											type="button"
+											onclick={() => { pickerMode = 'single'; }}
+											class="flex-1 py-1.5 rounded-md text-center transition-all {pickerMode === 'single' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}"
+										>
+											1 Hari
+										</button>
+									</div>
+
+									<!-- Calendar Header (Month / Year Navigation) -->
+									<div class="flex items-center justify-between mb-3 px-1">
+										<button
+											type="button"
+											onclick={prevPickerMonth}
+											class="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-800 transition-colors"
+										>
+											<ChevronLeft size={16} />
+										</button>
+										<span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+											{ID_MONTH_NAMES[pickerMonth]} {pickerYear}
+										</span>
+										<button
+											type="button"
+											onclick={nextPickerMonth}
+											class="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-800 transition-colors"
+										>
+											<ChevronRight size={16} />
+										</button>
+									</div>
+
+									<!-- Days Header -->
+									<div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+										<span>SEN</span>
+										<span>SEL</span>
+										<span>RAB</span>
+										<span>KAM</span>
+										<span>JUM</span>
+										<span class="text-blue-500">SAB</span>
+										<span class="text-red-500">MIN</span>
+									</div>
+
+									<!-- Calendar Grid -->
+									<div class="grid grid-cols-7 gap-1 text-xs">
+										{#each pickerCells as cell}
+											{@const isSelected = selectedDates.includes(cell.dateStr)}
+											{@const isStart = rangeStart === cell.dateStr}
+											{@const isEnd = rangeEnd === cell.dateStr}
+											{@const isInRange = rangeStart && rangeEnd && new Date(cell.dateStr) > new Date(rangeStart) && new Date(cell.dateStr) < new Date(rangeEnd)}
+											{@const isHighlighted = isSelected || isStart || isEnd}
+											
+											<button
+												type="button"
+												onclick={() => handleDateCellClick(cell.dateStr)}
+												class="h-8 rounded-lg font-semibold flex items-center justify-center transition-all
+													{isHighlighted ? 'bg-blue-600 text-white font-extrabold shadow-sm scale-105' : ''}
+													{isInRange ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 rounded-none' : ''}
+													{!isHighlighted && !isInRange && cell.isCurrentMonth ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700' : ''}
+													{!isHighlighted && !isInRange && !cell.isCurrentMonth ? 'text-slate-300 dark:text-slate-600 opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800' : ''}"
+											>
+												{cell.day}
+											</button>
+										{/each}
+									</div>
+
+									<!-- Hints & Actions Footer -->
+									<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+										<div class="text-[11px] text-slate-500 truncate max-w-[190px]">
+											{#if pickerMode === 'multiple'}
+												Klik tanggal untuk tambah/hapus
+											{:else if pickerMode === 'range'}
+												Klik tgl mulai lalu tgl akhir
+											{:else}
+												Klik 1 tanggal
+											{/if}
+										</div>
+
+										<div class="flex items-center gap-2">
+											<button
+												type="button"
+												onclick={() => { selectedDates = []; rangeStart = null; rangeEnd = null; activityDate = ''; }}
+												class="text-[11px] font-bold text-slate-400 hover:text-red-500 transition-colors"
+											>
+												Reset
+											</button>
+											<button
+												type="button"
+												onclick={() => (showDatePickerModal = false)}
+												class="px-3 py-1 rounded-md bg-blue-600 text-white font-bold text-[11px] hover:bg-blue-700 shadow-xs"
+											>
+												Selesai
+											</button>
+										</div>
+									</div>
+								</div>
+							{/if}
 						</div>
 						<div class="space-y-2">
 							<label for="guest-count" class="block text-sm font-semibold text-slate-700 dark:text-slate-300"
