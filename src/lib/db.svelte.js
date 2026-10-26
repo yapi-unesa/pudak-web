@@ -10,42 +10,7 @@ const DEFAULT_INSTITUTIONS = [];
 const DEFAULT_PROPOSALS = [];
 const DEFAULT_REALIZATIONS = [];
 const DEFAULT_VISITS = [];
-const DEFAULT_COMPLAINTS = [
-	{
-		id: 'CMP-001',
-		complaint_date: '2026-10-20',
-		complaint_time: '09:30',
-		reporter_name: 'Budi Santoso (Ketua RT 02)',
-		reporter_phone: '0812-3456-7890',
-		village: 'Sukorame',
-		address: 'Jl. RE Martadinata No. 15, RT 02 RW 01',
-		title: 'Bau Amoniak',
-		description: 'Aroma amoniak tercium cukup pekat pada pagi hari di sekitar RT 02 RW 01.',
-		status: 'Selesai',
-		is_follow_up: 'Ya',
-		follow_up_status: 'Selesai',
-		follow_up_date: '2026-10-21',
-		follow_up_time: '14:00',
-		follow_up_notes: 'Tim lingkungan CSR telah turun ke lokasi dan melakukan pengukuran kadar emisi serta koordinasi dengan warga.'
-	},
-	{
-		id: 'CMP-002',
-		complaint_date: '2026-10-24',
-		complaint_time: '13:15',
-		reporter_name: 'Hj. Aminah',
-		reporter_phone: '0857-1234-5678',
-		village: 'Lumpur',
-		address: 'Jl. Harun Thohir Gg. IV No. 8',
-		title: 'Debu / Partikel Udara',
-		description: 'Peningkatan debu kendaraan operasional yang melintas di jalan akses warga.',
-		status: 'Baru',
-		is_follow_up: null,
-		follow_up_status: 'Menunggu',
-		follow_up_date: null,
-		follow_up_time: null,
-		follow_up_notes: ''
-	}
-];
+const DEFAULT_COMPLAINTS = [];
 const DEFAULT_DOCUMENTS = [];
 const DEFAULT_INISIASI = [];
 const DEFAULT_INTERNAL_EVENTS = [];
@@ -191,6 +156,18 @@ export const db = $state({
 		email: 'haidar.ali@pudak.id'
 	}
 });
+
+const DATA_CLEAN_VERSION = 'pudak_clean_2026_10_26_v1';
+if (browser) {
+	if (localStorage.getItem('pudak_data_clean_flag') !== DATA_CLEAN_VERSION) {
+		localStorage.removeItem('pudak_proposals');
+		localStorage.removeItem('pudak_realizations');
+		localStorage.removeItem('pudak_industry_visits');
+		localStorage.removeItem('pudak_complaints');
+		localStorage.removeItem('pudak_documents');
+		localStorage.setItem('pudak_data_clean_flag', DATA_CLEAN_VERSION);
+	}
+}
 
 // Initialize database from localStorage / defaults
 if (browser) {
@@ -423,6 +400,33 @@ export const dbActions = {
 			await supabase.from('budgets').update({ remaining_amount: updatedRemaining }).eq('account_code', code);
 		} catch (e) {
 			console.error('Supabase deductBudget error:', e);
+		}
+	},
+
+	async clearAllData() {
+		db.proposals = [];
+		db.realizations = [];
+		db.industry_visits = [];
+		db.complaints = [];
+		db.documents = [];
+		if (browser) {
+			localStorage.removeItem('pudak_proposals');
+			localStorage.removeItem('pudak_realizations');
+			localStorage.removeItem('pudak_industry_visits');
+			localStorage.removeItem('pudak_complaints');
+			localStorage.removeItem('pudak_documents');
+		}
+		this.saveAll();
+		try {
+			await Promise.allSettled([
+				supabase.from('proposals').delete().neq('id', '___empty___'),
+				supabase.from('realizations').delete().neq('id', 0),
+				supabase.from('industry_visits').delete().neq('id', '___empty___'),
+				supabase.from('complaints').delete().gt('id', -1),
+				supabase.from('documents').delete().neq('id', 0)
+			]);
+		} catch (e) {
+			console.error('Supabase clearAllData error:', e);
 		}
 	},
 
