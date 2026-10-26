@@ -91,12 +91,9 @@
 		};
 		selectedFile = null;
 
-		showSuccess = true;
+		// Langsung kembali ke daftar laporan seketika
+		currentView = 'list';
 		toast.show('Laporan keluhan berhasil disimpan!', 'success');
-		setTimeout(() => {
-			showSuccess = false;
-			currentView = 'list';
-		}, 800);
 	}
 
 	function openFollowUpModal(complaint) {

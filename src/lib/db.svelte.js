@@ -200,8 +200,9 @@ if (browser) {
 	db.realizations = getStored('realizations', DEFAULT_REALIZATIONS);
 	db.industry_visits = getStored('industry_visits', DEFAULT_VISITS);
 	db.complaints = getStored('complaints', DEFAULT_COMPLAINTS).map((c, i) => ({
-		id: c.id || `CMP-${String(i + 1).padStart(3, '0')}`,
-		...c
+		...c,
+		id: c.id || ('CMP-' + String(i + 1).padStart(3, '0')),
+		address: c.address || ''
 	}));
 	db.documents = getStored('documents', DEFAULT_DOCUMENTS);
 	db.inisiasi = getStored('inisiasi', DEFAULT_INISIASI);
@@ -837,7 +838,13 @@ export const dbActions = {
 	},
 
 	async updateComplaint(id, updates) {
-		db.complaints = db.complaints.map((c) => (c.id === id ? { ...c, ...updates } : c));
+		db.complaints = db.complaints.map((c, index) => {
+			const fallbackId = 'CMP-' + String(index + 1).padStart(3, '0');
+			if (c.id === id || fallbackId === id) {
+				return { ...c, ...updates };
+			}
+			return c;
+		});
 		this.saveAll();
 
 		try {
