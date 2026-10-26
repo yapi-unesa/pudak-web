@@ -10,7 +10,40 @@ const DEFAULT_INSTITUTIONS = [];
 const DEFAULT_PROPOSALS = [];
 const DEFAULT_REALIZATIONS = [];
 const DEFAULT_VISITS = [];
-const DEFAULT_COMPLAINTS = [];
+const DEFAULT_COMPLAINTS = [
+	{
+		id: 'CMP-001',
+		complaint_date: '2026-10-20',
+		complaint_time: '09:30',
+		reporter_name: 'Budi Santoso (Ketua RT 02)',
+		reporter_phone: '0812-3456-7890',
+		village: 'Sukorame',
+		title: 'Bau Amoniak',
+		description: 'Aroma amoniak tercium cukup pekat pada pagi hari di sekitar RT 02 RW 01.',
+		status: 'Selesai',
+		is_follow_up: 'Ya',
+		follow_up_status: 'Selesai',
+		follow_up_date: '2026-10-21',
+		follow_up_time: '14:00',
+		follow_up_notes: 'Tim lingkungan CSR telah turun ke lokasi dan melakukan pengukuran kadar emisi serta koordinasi dengan warga.'
+	},
+	{
+		id: 'CMP-002',
+		complaint_date: '2026-10-24',
+		complaint_time: '13:15',
+		reporter_name: 'Hj. Aminah',
+		reporter_phone: '0857-1234-5678',
+		village: 'Lumpur',
+		title: 'Debu / Partikel Udara',
+		description: 'Peningkatan debu kendaraan operasional yang melintas di jalan akses warga.',
+		status: 'Baru',
+		is_follow_up: null,
+		follow_up_status: 'Menunggu',
+		follow_up_date: null,
+		follow_up_time: null,
+		follow_up_notes: ''
+	}
+];
 const DEFAULT_DOCUMENTS = [];
 const DEFAULT_INISIASI = [];
 const DEFAULT_INTERNAL_EVENTS = [];
@@ -164,7 +197,10 @@ if (browser) {
 	db.proposals = getStored('proposals', DEFAULT_PROPOSALS);
 	db.realizations = getStored('realizations', DEFAULT_REALIZATIONS);
 	db.industry_visits = getStored('industry_visits', DEFAULT_VISITS);
-	db.complaints = getStored('complaints', DEFAULT_COMPLAINTS);
+	db.complaints = getStored('complaints', DEFAULT_COMPLAINTS).map((c, i) => ({
+		id: c.id || `CMP-${String(i + 1).padStart(3, '0')}`,
+		...c
+	}));
 	db.documents = getStored('documents', DEFAULT_DOCUMENTS);
 	db.inisiasi = getStored('inisiasi', DEFAULT_INISIASI);
 	db.internal_events = getStored('internal_events', DEFAULT_INTERNAL_EVENTS);
@@ -761,15 +797,23 @@ export const dbActions = {
 
 	// Complaint Actions
 	async addComplaint(complaint) {
+		const tempId = complaint.id || `CMP-${String(db.complaints.length + 1).padStart(3, '0')}-${Date.now().toString().slice(-4)}`;
 		const newComplaint = {
+			id: tempId,
 			reporter_name: complaint.reporter_name,
 			reporter_phone: complaint.reporter_phone || '',
 			complaint_date: complaint.complaint_date || new Date().toISOString().split('T')[0],
+			complaint_time: complaint.complaint_time || new Date().toTimeString().slice(0, 5),
 			title: complaint.title,
 			description: complaint.description || '',
 			impact_zone: complaint.impact_zone || 'Luar Ring',
 			village: complaint.village || '',
-			status: 'Baru',
+			status: complaint.status || 'Baru',
+			is_follow_up: complaint.is_follow_up || null,
+			follow_up_status: complaint.follow_up_status || 'Menunggu',
+			follow_up_date: complaint.follow_up_date || null,
+			follow_up_time: complaint.follow_up_time || null,
+			follow_up_notes: complaint.follow_up_notes || '',
 			resolution: null
 		};
 		db.complaints = [newComplaint, ...db.complaints];
