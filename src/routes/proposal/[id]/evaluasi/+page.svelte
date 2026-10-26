@@ -514,11 +514,11 @@
 								wordParagraph(
 									`\nUntuk Kepentingan dinas, kami mohon disediakan fasilitas dengan perincian sebagai berikut:\n`
 								),
-								wordParagraph(`I. Wisma / Mess.`, true),
+								wordParagraph(effectiveActivity === 'Bus' ? `I. Kendaraan / Bus` : (effectiveActivity === 'Mess' ? `I. Mess` : `I. Konsumsi`), true),
 								wordParagraph(
 									`a. Jumlah tamu / peserta : ${guestCount || '-'}\nb. Nama Perusahaan / Instansi : ${proposal.institution_name || '-'}\nc. Lama Kunjungan : -`
 								),
-								wordParagraph(effectiveActivity === 'Bus' ? `\nII. Rincian Kendaraan` : (effectiveActivity === 'Mess' ? `\nII. Rincian Mess` : `\nII. Konsumsi`), true),
+								wordParagraph(effectiveActivity === 'Bus' ? `\nII. Rincian Kendaraan` : (effectiveActivity === 'Mess' ? `\nII. Mess` : `\nII. Konsumsi`), true),
 								new Table({
 									width: { size: 100, type: WidthType.PERCENTAGE },
 									borders: wordBorders(),
@@ -714,6 +714,13 @@
 													children: [
 														wordParagraph(
 															`Tanggal :\nDiperiksa Oleh\n\n\n\n\nTaufiq Fannani\nAVP Komunitas Lembaga\n2074892`
+														)
+													]
+												}),
+												new TableCell({
+													children: [
+														wordParagraph(
+															`Tanggal :\nMenyetujui\n\n\n\n\nAri Primantara\nVP Komunikasi Korporat\n2125386`
 														)
 													]
 												})
@@ -1621,7 +1628,7 @@
 						<div class="space-y-3 md:col-span-2">
 							<div class="flex items-center justify-between">
 								<p class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-									{effectiveActivity === 'Bus' ? 'Jenis Bantuan (Kendaraan / Bus)' : (effectiveActivity === 'Mess' ? 'Jenis Bantuan (Mess / Wisma)' : (effectiveActivity === 'Konsumsi' ? 'Jenis Bantuan (Konsumsi)' : 'Jenis Bantuan'))}
+									{effectiveActivity === 'Bus' ? 'Jenis Bantuan (Kendaraan / Bus)' : (effectiveActivity === 'Mess' ? 'Jenis Bantuan (Mess)' : (effectiveActivity === 'Konsumsi' ? 'Jenis Bantuan (Konsumsi)' : 'Jenis Bantuan'))}
 								</p>
 								<button
 									type="button"
@@ -1632,30 +1639,29 @@
 							</div>
 							<div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
 								<div
-									class="grid grid-cols-[1fr_120px_1fr_48px] gap-3 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
+									class="grid grid-cols-[1fr_140px_1fr_48px] gap-3 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
 								>
-									<span>{effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess / Kamar' : 'Jenis Konsumsi')}</span>
-									<span>{effectiveActivity === 'Bus' ? 'Jumlah (Unit)' : (effectiveActivity === 'Mess' ? 'Jumlah (Kamar / Hari)' : 'Jumlah (PCS)')}</span>
+									<span>{effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis Konsumsi')}</span>
+									<span>Jumlah</span>
 									<span>Keterangan</span>
 									<span></span>
 								</div>
 								{#each assistanceItems as item, index}
 									<div
-										class="grid grid-cols-[1fr_120px_1fr_48px] items-center gap-3 border-t border-slate-200 dark:border-slate-700 px-4 py-3"
+										class="grid grid-cols-[1fr_140px_1fr_48px] items-center gap-3 border-t border-slate-200 dark:border-slate-700 px-4 py-3"
 									>
 										<input
 											aria-label={effectiveActivity === 'Bus' ? 'Jenis Kendaraan' : (effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis konsumsi')}
 											type="text"
 											bind:value={item.type}
-											placeholder={effectiveActivity === 'Bus' ? 'Contoh: Bus Besar / Medium Bus / Elf' : (effectiveActivity === 'Mess' ? 'Contoh: Kamar VIP / Standar / Mess 1' : 'Contoh: Nasi kotak')}
+											placeholder={effectiveActivity === 'Bus' ? 'Contoh: Bus Besar / Medium Bus / Elf' : (effectiveActivity === 'Mess' ? 'Contoh: Mess A / Mess Transit' : 'Contoh: Nasi kotak')}
 											class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 										/>
 										<input
 											aria-label="Jumlah"
-											type="number"
-											min="1"
+											type="text"
 											bind:value={item.quantity}
-											placeholder="0"
+											placeholder={effectiveActivity === 'Bus' ? 'Contoh: 1 Unit' : (effectiveActivity === 'Mess' ? 'Contoh: 2 Kamar / 3 Hari' : 'Contoh: 50 Kotak')}
 											class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 										/>
 										<input
@@ -1876,7 +1882,7 @@
 								</div>
 							{:else}
 								<div class="mt-2">
-								<p class="font-bold">I. Wisma / Mess.</p>
+								<p class="font-bold">{effectiveActivity === 'Mess' ? 'I. Mess' : 'I. Konsumsi'}</p>
 								<table class="ml-4 w-full">
 									<tbody>
 										<tr
@@ -1901,13 +1907,13 @@
 							</div>
 
 							<div class="mt-3">
-								<p class="font-bold">{effectiveActivity === 'Mess' ? 'II. Rincian Mess' : 'II. Konsumsi'}</p>
+								<p class="font-bold">{effectiveActivity === 'Mess' ? 'II. Mess' : 'II. Konsumsi'}</p>
 								<table class="mt-1 w-full border-collapse border border-black text-center">
 									<thead>
 										<tr>
 											<th class="border border-black py-1 font-normal">{effectiveActivity === 'Mess' ? 'Jenis Mess' : 'Jenis Konsumsi'}</th>
 											<th class="border border-black py-1 font-normal">Jumlah</th>
-											<th class="border border-black py-1 font-normal">{effectiveActivity === 'Mess' ? 'Waktu / Durasi' : 'Waktu'}</th>
+											<th class="border border-black py-1 font-normal">Waktu</th>
 											<th class="border border-black py-1 font-normal">Keterangan</th>
 										</tr>
 									</thead>
@@ -2031,7 +2037,7 @@
 							<p class="mt-4">Atas Kerjasama Saudara, kami sampaikan terima kasih.</p>
 
 							<div class="mt-6 flex justify-between px-8 text-center">
-								<div>
+								<div class="w-48 text-center">
 									<p>Peminta</p>
 									<p>Bag. Komunitas & Lembaga</p>
 									<div class="signature-space relative flex h-20 w-full items-center justify-center">
@@ -2059,12 +2065,22 @@
 										</div>
 									</div>
 								</div>
-								<div>
+								<div class="w-48 text-center">
 									<p>Mengetahui / Menyetujui</p>
 									<p>VP Komunikasi Korporat</p>
-									<div class="signature-space flex h-20 items-center justify-center"></div>
-									<p class="font-bold underline underline-offset-2">Ari Primantara</p>
-									<p>2125386</p>
+									<div class="signature-space relative flex h-20 w-full items-center justify-center">
+										{#if currentStage >= 4}
+											<img
+												src="/ttd-doni-taufiq.png"
+												alt="TTD Ari Primantara"
+												class="absolute left-1/2 top-1/2 z-0 h-20 w-auto -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none"
+											/>
+										{/if}
+									</div>
+									<div class="relative inline-block text-center">
+										<p class="relative z-10 font-bold underline underline-offset-2">Ari Primantara</p>
+										<p class="relative z-10">2125386</p>
+									</div>
 								</div>
 							</div>
 
@@ -2256,7 +2272,7 @@
 							<p class="font-semibold">Disposisi :</p>
 						</div>
 
-						<div class="document-signatures grid grid-cols-2 border-x-2 border-b-2 border-black">
+						<div class="document-signatures grid grid-cols-3 border-x-2 border-b-2 border-black">
 							<div class="flex flex-col border-r-2 border-black p-2">
 								<p class="mb-1">Tanggal :</p>
 								<p class="font-semibold">Dievaluasi Oleh</p>
@@ -2272,7 +2288,7 @@
 								<p class="relative z-10 mt-1 font-bold">Doni Aru Sunggoro</p>
 								<p class="relative z-10 text-[10px]">Associate Officer Hubungan Komunitas</p>
 							</div>
-							<div class="flex flex-col p-2">
+							<div class="flex flex-col border-r-2 border-black p-2">
 								<p class="mb-1">Tanggal :</p>
 								<p class="font-semibold">Diperiksa Oleh</p>
 								<div class="relative flex h-20 w-full items-center justify-start">
@@ -2287,6 +2303,22 @@
 								<p class="relative z-10 mt-1 font-bold">Taufiq Fannani</p>
 								<p class="relative z-10 text-[10px]">AVP Komunitas Lembaga</p>
 								<p class="relative z-10 text-[10px]">2074892</p>
+							</div>
+							<div class="flex flex-col p-2">
+								<p class="mb-1">Tanggal :</p>
+								<p class="font-semibold">Menyetujui</p>
+								<div class="relative flex h-20 w-full items-center justify-start">
+									{#if currentStage >= 4}
+										<img
+											src="/ttd-doni-taufiq.png"
+											alt="TTD Ari Primantara"
+											class="absolute left-0 top-1/2 z-0 h-20 w-auto -translate-y-1/2 object-contain pointer-events-none"
+										/>
+									{/if}
+								</div>
+								<p class="relative z-10 mt-1 font-bold">Ari Primantara</p>
+								<p class="relative z-10 text-[10px]">VP Komunikasi Korporat</p>
+								<p class="relative z-10 text-[10px]">2125386</p>
 							</div>
 						</div>
 					{/if}
