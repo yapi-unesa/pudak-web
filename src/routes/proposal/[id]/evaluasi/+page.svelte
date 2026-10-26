@@ -144,7 +144,7 @@
 	let memoIzin = $state('');
 	let transactionDate = $state('');
 	let saveMessage = $state('');
-	let stageInitialized = $state(false);
+	let lastLoadedProposalId = $state('');
 
 	/** @param {number|string} value */
 	function formatNumber(value) {
@@ -212,7 +212,7 @@
 	});
 
 	$effect(() => {
-		if (proposal && !stageInitialized) {
+		if (proposal && lastLoadedProposalId !== proposalId) {
 			const addressParts = parseApplicantAddress(proposal.applicant_address || '');
 			currentStage = proposal.current_stage || 1;
 			if (proposal.justification_region && regionOptions.includes(proposal.justification_region)) {
@@ -315,7 +315,7 @@
 				documentActivity = selectedActivity || '';
 			}
 
-			stageInitialized = true;
+			lastLoadedProposalId = proposalId;
 		}
 	});
 
@@ -338,7 +338,10 @@
 			flow_status: evaluationResult === 'Ditolak' ? 'Ditolak' : 'Evaluasi',
 			justification_region: selectedRegion,
 			justification_institution: selectedInstitution,
-			justification_activity: selectedActivity,
+			justification_activity: selectedActivity || effectiveActivity,
+			document_region: documentFieldsTouched ? documentRegion : (selectedRegion || 'Ring I'),
+			document_institution: documentFieldsTouched ? documentInstitution : (selectedInstitution || ''),
+			document_activity: documentFieldsTouched ? documentActivity : (selectedActivity || effectiveActivity || ''),
 			budget_account_code: usesSponsorshipEvaluationFields ? budgetAccountCode || null : null,
 			field_officer: usesSponsorshipEvaluationFields
 				? String(fieldOfficer || '').trim() || null
@@ -1170,17 +1173,20 @@
 					</h3>
 					<div class="space-y-2">
 						{#each regionOptions as option}
-							<label
-								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {selectedRegion === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
+							<button
+								type="button"
+								onclick={() => {
+									selectedRegion = option;
+									if (!documentFieldsTouched) documentRegion = option;
+								}}
+								class="flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none text-left {selectedRegion === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/50 text-blue-950 dark:text-blue-100 font-bold shadow-xs ring-2 ring-blue-500/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<div class="flex items-center gap-2.5">
-									<input
-										type="radio"
-										name="justification-region"
-										value={option}
-										bind:group={selectedRegion}
-										class="accent-blue-600 h-4 w-4"
-									/>
+								<div class="flex items-center gap-3">
+									<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors {selectedRegion === option ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-500 bg-white dark:bg-slate-700'}">
+										{#if selectedRegion === option}
+											<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+										{/if}
+									</span>
 									<span>{option}</span>
 								</div>
 								{#if selectedRegion === option}
@@ -1188,7 +1194,7 @@
 										<Check size={13} strokeWidth={3} />
 									</span>
 								{/if}
-							</label>
+							</button>
 						{/each}
 					</div>
 				</div>
@@ -1201,17 +1207,20 @@
 					</h3>
 					<div class="space-y-2">
 						{#each institutionOptions as option}
-							<label
-								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {selectedInstitution === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
+							<button
+								type="button"
+								onclick={() => {
+									selectedInstitution = option;
+									if (!documentFieldsTouched) documentInstitution = option;
+								}}
+								class="flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none text-left {selectedInstitution === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/50 text-blue-950 dark:text-blue-100 font-bold shadow-xs ring-2 ring-blue-500/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<div class="flex items-center gap-2.5">
-									<input
-										type="radio"
-										name="justification-institution"
-										value={option}
-										bind:group={selectedInstitution}
-										class="accent-blue-600 h-4 w-4"
-									/>
+								<div class="flex items-center gap-3">
+									<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors {selectedInstitution === option ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-500 bg-white dark:bg-slate-700'}">
+										{#if selectedInstitution === option}
+											<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+										{/if}
+									</span>
 									<span>{option}</span>
 								</div>
 								{#if selectedInstitution === option}
@@ -1219,7 +1228,7 @@
 										<Check size={13} strokeWidth={3} />
 									</span>
 								{/if}
-							</label>
+							</button>
 						{/each}
 					</div>
 				</div>
@@ -1232,17 +1241,20 @@
 					</h3>
 					<div class="space-y-2">
 						{#each activityOptions as option}
-							<label
-								class="flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none {effectiveActivity === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 font-bold shadow-xs ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
+							<button
+								type="button"
+								onclick={() => {
+									selectedActivity = option;
+									if (!documentFieldsTouched) documentActivity = option;
+								}}
+								class="flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition-all select-none text-left {effectiveActivity === option ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-950/50 text-blue-950 dark:text-blue-100 font-bold shadow-xs ring-2 ring-blue-500/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'}"
 							>
-								<div class="flex items-center gap-2.5">
-									<input
-										type="radio"
-										name="justification-activity"
-										value={option}
-										bind:group={selectedActivity}
-										class="accent-blue-600 h-4 w-4"
-									/>
+								<div class="flex items-center gap-3">
+									<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors {effectiveActivity === option ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-500 bg-white dark:bg-slate-700'}">
+										{#if effectiveActivity === option}
+											<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+										{/if}
+									</span>
 									<span>{option}</span>
 								</div>
 								{#if effectiveActivity === option}
@@ -1250,7 +1262,7 @@
 										<Check size={13} strokeWidth={3} />
 									</span>
 								{/if}
-							</label>
+							</button>
 						{/each}
 					</div>
 				</div>
@@ -2723,7 +2735,7 @@
 
 	.document-check:checked::after,
 	.document-option input:checked::after {
-		content: 'âœ”';
+		content: '\2714';
 		position: absolute;
 		top: 50%;
 		left: 50%;
