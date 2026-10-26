@@ -129,20 +129,20 @@
 		const endMonthIndex = activeSemester === 1 ? 6 : 12;
 
 		const fallbackDataSem1 = [
-			{ bw: 150000000, kh: 80000000 },
-			{ bw: 175000000, kh: 95000000 },
-			{ bw: 210000000, kh: 120000000 },
-			{ bw: 140000000, kh: 85000000 },
-			{ bw: 200000000, kh: 115000000 },
-			{ bw: 175000000, kh: 110000000 }
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 }
 		];
 		const fallbackDataSem2 = [
-			{ bw: 315000000, kh: 140000000 }, // Juli
-			{ bw: 280000000, kh: 190000000 }, // Agustus
-			{ bw: 175000000, kh: 110000000 }, // September
-			{ bw: 0, kh: 0 },                  // Oktober
-			{ bw: 0, kh: 0 },                  // November
-			{ bw: 0, kh: 0 }                   // Desember
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 },
+			{ bw: 0, kh: 0 }
 		];
 
 		const fallbackList = activeSemester === 1 ? fallbackDataSem1 : fallbackDataSem2;
