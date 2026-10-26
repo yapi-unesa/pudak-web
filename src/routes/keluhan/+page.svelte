@@ -15,6 +15,7 @@
 		AlertCircle,
 		Phone,
 		MapPin,
+		Home,
 		Calendar
 	} from 'lucide-svelte';
 
@@ -27,6 +28,7 @@
 		reporter_name: '',
 		reporter_phone: '',
 		village: '',
+		address: '',
 		title: '',
 		description: ''
 	});
@@ -60,6 +62,10 @@
 			toast.show('Mohon masukkan asal kelurahan.', 'error');
 			return;
 		}
+		if (!form.address.trim()) {
+			toast.show('Mohon masukkan alamat pelapor / lokasi kejadian.', 'error');
+			return;
+		}
 
 		dbActions.addComplaint({
 			reporter_name: form.reporter_name.trim(),
@@ -67,6 +73,7 @@
 			complaint_date: form.complaint_date,
 			complaint_time: form.complaint_time,
 			village: form.village.trim(),
+			address: form.address.trim(),
 			title: form.title,
 			description: form.description.trim()
 		});
@@ -78,6 +85,7 @@
 			reporter_name: '',
 			reporter_phone: '',
 			village: '',
+			address: '',
 			title: '',
 			description: ''
 		};
@@ -88,7 +96,7 @@
 		setTimeout(() => {
 			showSuccess = false;
 			currentView = 'list';
-		}, 1000);
+		}, 800);
 	}
 
 	function openFollowUpModal(complaint) {
@@ -140,6 +148,8 @@
 		}
 
 		closeFollowUpModal();
+		// Langsung kembali ke daftar laporan
+		currentView = 'list';
 	}
 
 	function formatDate(dateStr) {
@@ -186,6 +196,7 @@
 								<th class="px-5 py-4 font-bold">Tanggal & Jam</th>
 								<th class="px-5 py-4 font-bold">Nama Pelapor</th>
 								<th class="px-5 py-4 font-bold">Kelurahan</th>
+								<th class="px-5 py-4 font-bold">Alamat</th>
 								<th class="px-5 py-4 font-bold">Keluhan</th>
 								<th class="px-5 py-4 font-bold text-center">Tindak Lanjut?</th>
 								<th class="px-5 py-4 font-bold text-center">Tanggal & Jam Selesai</th>
@@ -196,7 +207,7 @@
 						<tbody class="divide-y divide-slate-100 dark:divide-slate-700">
 							{#if db.complaints.length === 0}
 								<tr>
-									<td colspan="9" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+									<td colspan="10" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
 										<div class="flex flex-col items-center justify-center gap-2">
 											<FileText size={32} class="text-slate-300" />
 											<p>Belum ada data laporan keluhan.</p>
@@ -235,13 +246,20 @@
 											</span>
 										</td>
 
+										<!-- Alamat -->
+										<td class="px-5 py-4 text-slate-700 dark:text-slate-300">
+											<div class="max-w-[200px] truncate text-xs font-medium" title={complaint.address || '-'}>
+												{complaint.address || '-'}
+											</div>
+										</td>
+
 										<!-- Keluhan -->
 										<td class="px-5 py-4">
-											<div class="max-w-[220px] md:max-w-xs truncate font-semibold text-slate-800 dark:text-slate-200" title={complaint.title}>
+											<div class="max-w-[200px] truncate font-semibold text-slate-800 dark:text-slate-200" title={complaint.title}>
 												{complaint.title}
 											</div>
 											{#if complaint.description}
-												<div class="max-w-[220px] md:max-w-xs truncate text-xs text-slate-500 dark:text-slate-400 mt-0.5" title={complaint.description}>
+												<div class="max-w-[200px] truncate text-xs text-slate-500 dark:text-slate-400 mt-0.5" title={complaint.description}>
 													{complaint.description}
 												</div>
 											{/if}
@@ -393,8 +411,8 @@
 					</div>
 				</div>
 
-				<!-- Baris 2: Asal Kelurahan & Kategori Masalah -->
-				<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<!-- Baris 2: Asal Kelurahan, Alamat, & Kategori Masalah -->
+				<div class="grid grid-cols-1 gap-6 md:grid-cols-3">
 					<div class="space-y-2">
 						<label for="village" class="text-sm font-bold text-slate-700 dark:text-slate-300">Asal Kelurahan <span class="text-red-500">*</span></label>
 						<input
@@ -403,6 +421,17 @@
 							required
 							placeholder="cth. Sukorame / Lumpur / Karangturi"
 							bind:value={form.village}
+							class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 outline-none focus:border-blue-500 text-slate-800 dark:text-slate-100"
+						/>
+					</div>
+					<div class="space-y-2">
+						<label for="address" class="text-sm font-bold text-slate-700 dark:text-slate-300">Alamat Lengkap <span class="text-red-500">*</span></label>
+						<input
+							id="address"
+							type="text"
+							required
+							placeholder="cth. Jl. Veteran No. 12, RT 03 RW 02"
+							bind:value={form.address}
 							class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 outline-none focus:border-blue-500 text-slate-800 dark:text-slate-100"
 						/>
 					</div>
@@ -517,22 +546,29 @@
 			<!-- Body Modal -->
 			<div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
 				<!-- Ringkasan Keluhan -->
-				<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/40 p-4 space-y-2">
+				<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/40 p-4 space-y-2.5">
 					<div class="flex items-start justify-between gap-4">
 						<div>
 							<span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pelapor</span>
 							<div class="font-bold text-slate-800 dark:text-slate-100 text-sm">{selectedComplaint.reporter_name}</div>
 							{#if selectedComplaint.reporter_phone}
-								<div class="text-xs text-slate-500">{selectedComplaint.reporter_phone}</div>
+								<div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><Phone size={10} /> {selectedComplaint.reporter_phone}</div>
 							{/if}
 						</div>
 						<div class="text-right">
-							<span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Asal Kelurahan</span>
+							<span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Kelurahan</span>
 							<div class="text-sm font-semibold text-blue-600 dark:text-blue-400">{selectedComplaint.village || '-'}</div>
 						</div>
 					</div>
 
-					<div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-2 mt-2">
+					{#if selectedComplaint.address}
+						<div class="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
+							<Home size={13} class="text-slate-400 shrink-0 mt-0.5" />
+							<span>Alamat: <strong>{selectedComplaint.address}</strong></span>
+						</div>
+					{/if}
+
+					<div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-2 mt-1">
 						<div class="flex items-center justify-between text-xs text-slate-500 mb-1">
 							<span>Kategori: <strong class="text-slate-700 dark:text-slate-300">{selectedComplaint.title}</strong></span>
 							<span>{formatDate(selectedComplaint.complaint_date)} {selectedComplaint.complaint_time ? `• ${selectedComplaint.complaint_time} WIB` : ''}</span>
@@ -547,10 +583,10 @@
 
 				<!-- Pertanyaan Tindak Lanjut -->
 				<div class="space-y-3">
-					<label class="block text-sm font-bold text-slate-800 dark:text-slate-200">
+					<label for="pilihan-tindak-lanjut" class="block text-sm font-bold text-slate-800 dark:text-slate-200">
 						Tindak Lanjut Laporan Ini? <span class="text-red-500">*</span>
 					</label>
-					<div class="grid grid-cols-2 gap-4">
+					<div id="pilihan-tindak-lanjut" class="grid grid-cols-2 gap-4">
 						<button
 							type="button"
 							onclick={() => (followUpChoice = 'Ya')}
