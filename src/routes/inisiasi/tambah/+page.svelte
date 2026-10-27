@@ -95,7 +95,7 @@
             </div>
 
             <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Pilar / Kategori Utama CSR <span class="text-red-500">*</span></label>
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Pilar / Kategori Utama Program <span class="text-red-500">*</span></label>
                 <select bind:value={pilar} class="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                     <option value="Ekonomi, Lingkungan">Ekonomi, Lingkungan</option>
                     <option value="Sosial, Ekonomi">Sosial, Ekonomi</option>

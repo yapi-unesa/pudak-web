@@ -192,7 +192,7 @@
         <div class="space-y-3 text-sm">
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <span class="text-xs text-slate-400 block">Pilar CSR</span>
+                    <span class="text-xs text-slate-400 block">Pilar Program</span>
                     <span class="font-semibold text-slate-700 dark:text-slate-200">{selectedItem.pilar || '-'}</span>
                 </div>
                 <div>

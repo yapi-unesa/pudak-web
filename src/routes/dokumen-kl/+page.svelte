@@ -30,7 +30,7 @@
             category: 'Kelembagaan',
             url: '/dokumen/Daftar Yayasan & Pesantren - PUDAK.pdf',
             isReal: true,
-            desc: 'Data direktori yayasan dan pesantren mitra binaan CSR Petrokimia Gresik.'
+            desc: 'Data direktori yayasan dan pesantren mitra binaan Petrokimia Gresik.'
         },
         {
             id: 3,
@@ -96,7 +96,7 @@
             category: 'Histori Penyaluran',
             url: '/dokumen/History.pdf',
             isReal: true,
-            desc: 'Laporan rekam jejak penyaluran bantuan CSR tahun sebelumnya.'
+            desc: 'Laporan rekam jejak penyaluran bantuan kemitraan tahun sebelumnya.'
         },
         {
             id: 9,
@@ -254,7 +254,7 @@
                 Dokumen KL – Berkas & Arsip Resmi
             </h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Pusat repositori digital monografi, regulasi, dan arsip pendukung program CSR
+                Pusat repositori digital monografi, regulasi, dan arsip pendukung program kemitraan & bantuan
             </p>
         </div>
         

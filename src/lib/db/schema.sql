@@ -1,7 +1,7 @@
 -- =============================================================================
 -- SQL SCHEMA FOR PUDAK (Pusat Administrasi Komunitas & Lembaga)
 -- Relational Database Schema for MySQL / PostgreSQL
--- Supporting corporate communication, CSR proposal, and community administration.
+-- Supporting corporate communication, community assistance proposal, and community administration.
 -- =============================================================================
 
 -- 1. Users Table

@@ -611,7 +611,7 @@ export const dbActions = {
 		if (!exists) {
 			const newRealization = {
 				proposal_id: proposalId,
-				spk_number: `SPK/CSR/2026/${Math.floor(100 + Math.random() * 900)}`,
+				spk_number: `SPK/BANTUAN/2026/${Math.floor(100 + Math.random() * 900)}`,
 				spk_date: new Date().toISOString().split('T')[0],
 				receipt_number: null,
 				disbursed_amount: 0.0,

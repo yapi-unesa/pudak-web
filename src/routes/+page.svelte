@@ -342,7 +342,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard - CSR Petrokimia Gresik</title>
+	<title>Dashboard - Komunitas & Lembaga Petrokimia Gresik</title>
 </svelte:head>
 
 <div class="space-y-8 p-4 lg:p-8 bg-slate-50 dark:bg-slate-900 min-h-screen">
@@ -472,7 +472,7 @@
 				</div>
 				{#if db.isLoading && db.realizations.length === 0}<div class="h-9 w-24 bg-slate-200 dark:bg-slate-700/60 rounded-lg animate-pulse my-1"></div>{:else}<h3 class="mt-1 text-2xl font-bold text-slate-800 dark:text-slate-100 truncate" title={formatRupiah(totalDisbursedAmount)}>{formatShortRupiah(totalDisbursedAmount)}</h3>{/if}
 				<div class="mt-3 flex items-center text-xs text-slate-500 dark:text-slate-400">
-					Dari pagu anggaran CSR
+					Dari pagu alokasi anggaran bantuan
 				</div>
 			</div>
 		</a>

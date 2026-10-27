@@ -2762,7 +2762,7 @@
 										<td class="w-8 align-top">I.</td>
 										<td class="w-48 align-top">Kadek Ardhika WK</td>
 										<td class="w-4 align-top">:</td>
-										<td class="align-top">Vice President Corporate Social Responsibility (CSR) PT Petrokimia Gresik, dalam hal ini bertindak untuk dan atas nama PT Petrokimia Gresik berkedudukan di Jalan Jenderal Akhmad Yani Gresik. Selanjutnya disebut <strong>PIHAK PERTAMA</strong></td>
+										<td class="align-top">Vice President Tanggung Jawab Sosial & Lingkungan (TJSL) PT Petrokimia Gresik, dalam hal ini bertindak untuk dan atas nama PT Petrokimia Gresik berkedudukan di Jalan Jenderal Akhmad Yani Gresik. Selanjutnya disebut <strong>PIHAK PERTAMA</strong></td>
 									</tr>
 									<tr><td colspan="4" class="h-2"></td></tr>
 									<tr>
@@ -2813,7 +2813,7 @@
 									</div>
 									<div class="mt-20">
 										<p class="font-bold underline underline-offset-2">Kadek Ardhika WK</p>
-										<p>Vice President CSR</p>
+										<p>Vice President TJSL</p>
 									</div>
 								</div>
 							</div>

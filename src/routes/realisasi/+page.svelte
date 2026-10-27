@@ -89,7 +89,7 @@
 	<div>
 		<h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Realisasi & Detail Proposal</h1>
 		<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-			Pencairan dana hibah CSR dan akses dokumen resmi (Berkas Permohonan & Bukti Transfer / Kuitansi)
+			Pencairan dana bantuan kemitraan dan akses dokumen resmi (Berkas Permohonan & Bukti Transfer / Kuitansi)
 		</p>
 	</div>
 
@@ -279,7 +279,7 @@
 								<div class="space-y-0.5">
 									<p><strong>Nomor Surat:</strong> {activeRealization.proposal_number || activeRealization.registration_number || ('021/EXT/' + formatProposalId(activeRealization.proposal_id) + '/2026')}</p>
 									<p><strong>Lampiran:</strong> 1 (Satu) Berkas Proposal & RAB Kegiatan</p>
-									<p><strong>Perihal:</strong> Permohonan Bantuan Dana Program CSR / Kemitraan</p>
+									<p><strong>Perihal:</strong> Permohonan Bantuan Dana Program Kemitraan & Lingkungan</p>
 								</div>
 								<div class="text-right">
 									<p>Gresik, {activeRealization.date_received || activeRealization.transaction_date || '12 Agustus 2026'}</p>
@@ -299,7 +299,7 @@
 							<div class="text-xs leading-relaxed font-sans space-y-3 text-justify">
 								<p>Dengan hormat,</p>
 								<p>
-									Sehubungan dengan pelaksanaan program kemasyarakatan serta pemberdayaan sosial di wilayah <strong>{activeRealization.region}</strong>, bersama ini kami atas nama kepengurusan <strong>{activeRealization.institution_name}</strong> mengajukan permohonan bantuan dana melalui Program Tanggung Jawab Sosial dan Lingkungan (TJSL / CSR) PT Petrokimia Gresik.
+									Sehubungan dengan pelaksanaan program kemasyarakatan serta pemberdayaan sosial di wilayah <strong>{activeRealization.region}</strong>, bersama ini kami atas nama kepengurusan <strong>{activeRealization.institution_name}</strong> mengajukan permohonan bantuan dana melalui Program Tanggung Jawab Sosial dan Lingkungan (TJSL) PT Petrokimia Gresik.
 								</p>
 								<div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700 space-y-1.5 font-sans">
 									<p><strong>ID Proposal:</strong> #{formatProposalId(activeRealization.proposal_id)}</p>
@@ -357,10 +357,10 @@
 							<!-- Judul Kuitansi & Bukti Transfer -->
 							<div class="text-center space-y-1">
 								<h3 class="text-base font-bold tracking-wider uppercase underline font-sans">
-									KUITANSI & BUKTI TRANSFER PEMBAYARAN CSR
+									KUITANSI & BUKTI TRANSFER PEMBAYARAN BANTUAN
 								</h3>
 								<p class="font-sans text-xs text-slate-500">
-									No. Kuitansi: <span class="font-mono font-bold text-slate-800">{activeRealization.receipt_number || ('KWT/CSR/2026/' + (activeRealization.registration_number || formatProposalId(activeRealization.proposal_id)))}</span>
+									No. Kuitansi: <span class="font-mono font-bold text-slate-800">{activeRealization.receipt_number || ('KWT/BANTUAN/2026/' + (activeRealization.registration_number || formatProposalId(activeRealization.proposal_id)))}</span>
 								</p>
 							</div>
 
@@ -369,7 +369,7 @@
 								<div class="grid grid-cols-3 gap-2">
 									<span class="font-bold text-slate-500 uppercase">Telah Diterima Dari:</span>
 									<span class="col-span-2 font-bold text-slate-800">
-										PT PETROKIMIA GRESIK (Dana TJSL / CSR {activeRealization.category || 'Bina Wilayah'})
+										PT PETROKIMIA GRESIK (Dana TJSL / Bantuan {activeRealization.category || 'Bina Wilayah'})
 									</span>
 								</div>
 								<div class="grid grid-cols-3 gap-2 items-center">
@@ -411,7 +411,7 @@
 									<p class="text-[11px] text-slate-500">(Pimpinan Lembaga / Bendahara)</p>
 								</div>
 								<div>
-									<p class="text-slate-500">Penyalur Dana CSR PT Petrokimia Gresik</p>
+									<p class="text-slate-500">Penyalur Dana Bantuan PT Petrokimia Gresik</p>
 									<p class="mt-14 font-bold underline text-slate-800">Taufiq Fannani</p>
 									<p class="text-[11px] text-slate-500">AVP Komunitas & Lembaga</p>
 									<p class="text-[11px] text-slate-500">2074892</p>

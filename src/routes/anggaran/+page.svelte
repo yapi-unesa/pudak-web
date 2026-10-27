@@ -64,7 +64,7 @@
 					id: `init-${i.id}`,
 					registration_number: i.kode || `PROG-${i.id}`,
 					proposal_id: i.kode || `PROG-${i.id}`,
-					institution_name: 'Inisiasi Program Internal CSR',
+					institution_name: 'Inisiasi Program Internal Kemitraan',
 					program_name: i.nama || 'Program Inisiasi Baru',
 					category: i.pilar || 'Inisiasi',
 					posAnggaran: isKehumasan ? 'Kehumasan' : 'Bina Wilayah',
